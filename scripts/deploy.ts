@@ -111,9 +111,10 @@ function remote(...commands: string[]) {
   run("ssh", [...sshArgs, remoteTarget, ["set -eu", ...verifyTarget, ...commands].join("; ")]);
 }
 
-// Subdomains whose document roots Hostinger keeps inside public_html. They are
+// Subdomains whose document roots Hostinger keeps inside public_html (browser/,
+// idler/ and ioruba/, the Ioruba documentation site). They are
 // deployed by their own projects, so the BeBitter sync must never delete them.
-const subdomainDirs = ["browser", "idler"];
+const subdomainDirs = ["browser", "idler", "ioruba"];
 const keepRemote = [".well-known", ...subdomainDirs].map((dir) => `--exclude=/${dir}`);
 
 // The sync excludes the subdomain roots, so it can only lose one by deleting
