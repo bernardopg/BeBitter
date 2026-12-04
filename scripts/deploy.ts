@@ -142,8 +142,16 @@ function restoreMissingSubdomains() {
       `if [ -z "$(find ${kept} -type f -print -quit 2>/dev/null)" ]; then`,
       findSource,
       `if [ -n "$src" ]; then`,
-      `  rm -rf -- ${staging}; cp -a -- "$src" ${staging}; rm -rf -- ${kept}; mv -- ${staging} ${kept}`,
-      `  echo "::warning::Subdomain ${dir} was missing on the server; restored it from $src" >&2`,
+      `  rm -rf -- ${staging}; cp -a -- "$src" ${staging}`,
+      // A single rename, never rm + mv: the subdomain's own project does not
+      // take the BeBitter lock and may publish while the copy runs. rename(2)
+      // fails if the root gained any entry meanwhile, and the copy is dropped.
+      `  if mv -T -- ${staging} ${kept} 2>/dev/null; then`,
+      `    echo "::warning::Subdomain ${dir} was missing on the server; restored it from $src" >&2`,
+      `  else`,
+      `    rm -rf -- ${staging}`,
+      `    echo "::warning::Subdomain ${dir} gained content during the restore, or holds only empty folders; left it as is" >&2`,
+      `  fi`,
       `else`,
       `  echo "::warning::Subdomain ${dir} has no files on the server and no backup holds a copy; publish it again from its own project" >&2`,
       `fi`,
