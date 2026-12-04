@@ -112,11 +112,45 @@ function remote(...commands: string[]) {
 }
 
 // Subdomains whose document roots Hostinger keeps inside public_html (browser/,
-// idler/, ioruba/, the Ioruba documentation site, doctoralia-scrapper/, the
+// idler/, a hand-made redirect to the Steam Idle Bot docs on GitHub Pages,
+// ioruba/, the Ioruba documentation site, doctoralia-scrapper/, the
 // Doctoralia Scrapper site, and streamworks/, the StreamWorks site). They are
 // deployed by their own projects, so the BeBitter sync must never delete them.
 const subdomainDirs = ["browser", "idler", "ioruba", "doctoralia-scrapper", "streamworks"];
 const keepRemote = [".well-known", ...subdomainDirs].map((dir) => `--exclude=/${dir}`);
+const backupGlob = `${destination}.backup-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]`;
+
+// verifySubdomains() only sees what the current deploy's backup holds, so a
+// root that was already gone before this deploy (an older sync deleted it, or
+// it was published before it joined subdomainDirs) used to pass silently and
+// then age out of the retained backups. Before taking the backup, copy each
+// missing or empty root back from the newest backup that still has files for
+// it. With no copy left anywhere, warn and go on: the BeBitter deploy must not
+// block on a site that only its own project can publish again. To retire a
+// subdomain, remove it from subdomainDirs, or this step will bring it back.
+function restoreMissingSubdomains() {
+  remote(...subdomainDirs.map((dir) => {
+    const kept = quoteForShell(`${remoteDir}/${dir}`);
+    const staging = quoteForShell(`${remoteDir}/.${dir}.restore`);
+    const findSource = [
+      `src=""`,
+      `for b in $(ls -1d ${backupGlob} 2>/dev/null | sort -r); do`,
+      `  if [ -n "$(find "$b/${dir}" -type f -print -quit 2>/dev/null)" ]; then src="$b/${dir}"; break; fi`,
+      `done`,
+    ].join("\n");
+    return [
+      `if [ -z "$(find ${kept} -type f -print -quit 2>/dev/null)" ]; then`,
+      findSource,
+      `if [ -n "$src" ]; then`,
+      `  rm -rf -- ${staging}; cp -a -- "$src" ${staging}; rm -rf -- ${kept}; mv -- ${staging} ${kept}`,
+      `  echo "::warning::Subdomain ${dir} was missing on the server; restored it from $src" >&2`,
+      `else`,
+      `  echo "::warning::Subdomain ${dir} has no files on the server and no backup holds a copy; publish it again from its own project" >&2`,
+      `fi`,
+      `fi`,
+    ].join("\n");
+  }));
+}
 
 // The sync excludes the subdomain roots, so it can only lose one by deleting
 // it. Fails the deploy if a root that existed in the backup is now missing or
@@ -162,6 +196,7 @@ if (dryRun) {
 } else {
   remote(`mkdir -- ${lock}`);
   try {
+    restoreMissingSubdomains();
     remote(`test ! -e ${backup}`, `cp -a -- ${destination} ${backup}`);
     console.log(`Backup: ${backupDir}`);
     try {
@@ -180,7 +215,6 @@ if (dryRun) {
     }
 
     if (deployConfig.keepBackups > 0) {
-      const backupGlob = `${destination}.backup-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]`;
       try {
         remote(
           `stale=$(ls -1d ${backupGlob} 2>/dev/null | sort -r | tail -n +${deployConfig.keepBackups + 1})`,
