@@ -112,10 +112,10 @@ function remote(...commands: string[]) {
 }
 
 // Subdomains whose document roots Hostinger keeps inside public_html (browser/,
-// idler/, ioruba/, the Ioruba documentation site, and doctoralia-scrapper/,
-// the Doctoralia Scrapper site). They are deployed by their own projects, so
-// the BeBitter sync must never delete them.
-const subdomainDirs = ["browser", "idler", "ioruba", "doctoralia-scrapper"];
+// idler/, ioruba/, the Ioruba documentation site, doctoralia-scrapper/, the
+// Doctoralia Scrapper site, and streamworks/, the StreamWorks site). They are
+// deployed by their own projects, so the BeBitter sync must never delete them.
+const subdomainDirs = ["browser", "idler", "ioruba", "doctoralia-scrapper", "streamworks"];
 const keepRemote = [".well-known", ...subdomainDirs].map((dir) => `--exclude=/${dir}`);
 
 // The sync excludes the subdomain roots, so it can only lose one by deleting
