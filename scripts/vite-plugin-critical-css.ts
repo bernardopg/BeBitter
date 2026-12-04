@@ -82,7 +82,10 @@ export default function criticalCSS(options: CriticalCSSOptions = {}): Plugin {
         compress,
         minimumExternalSize,
         pruneSource,
-        reduceInlineStyles: true,
+        // index.html already carries hand-picked critical CSS. Reducing it would
+        // drop rules such as `.dark{...}` (no static element matches them) and,
+        // with pruneSource, write the leftovers to a stray `dist/inline CSS`.
+        reduceInlineStyles: false,
         mergeStylesheets: true,
         // Don't add additional critical CSS (we'll handle that)
         additionalStylesheets: [],
