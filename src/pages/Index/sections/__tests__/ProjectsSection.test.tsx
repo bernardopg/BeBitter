@@ -11,7 +11,7 @@ vi.mock("@/components/Analytics", () => ({
 }));
 
 vi.mock("@/components/ProjectCard", () => ({
-  default: ({ title }: { title: string }) => (
+  default: ({ project: { title } }: { project: { title: string } }) => (
     <div data-testid="project-card">{title}</div>
   ),
 }));
@@ -105,8 +105,9 @@ describe("ProjectsSection", () => {
     expect(cards.length).toBeGreaterThan(0);
   });
 
-  it("renders total stars stat", () => {
+  it("links to the full projects page instead of repeating the about stats", () => {
     renderWithRouter(<ProjectsSection />);
-    expect(screen.getByText("15")).toBeInTheDocument();
+    expect(screen.queryByText("15")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View All/ })).toHaveAttribute("href", "/projects");
   });
 });

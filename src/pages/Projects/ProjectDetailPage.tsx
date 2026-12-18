@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LANG_COLOR } from "@/constants/language-colors";
 import { useProjects } from "@/contexts/projects-context";
 import { useProjectDetail } from "@/hooks/useProjectDetail";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -20,24 +21,12 @@ import {
   FolderOpen,
   GitFork,
   Star,
-  Tag,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import ProjectCard from "@/components/ProjectCard";
 import NotFoundPage from "@/pages/NotFound";
-import { useInView } from "react-intersection-observer";
-
-const LANG_COLOR: Record<string, string> = {
-  TypeScript: "bg-blue-500",
-  JavaScript: "bg-yellow-400",
-  Python: "bg-green-500",
-  HTML: "bg-orange-500",
-  CSS: "bg-purple-500",
-  Shell: "bg-gray-500",
-  C: "bg-slate-500",
-  "C++": "bg-slate-600",
-  Nix: "bg-indigo-400",
-  QML: "bg-teal-500",
-};
+import { useReveal } from "@/hooks/useReveal";
 
 const formatDate = (iso: string, language: string) => {
   return new Date(iso).toLocaleDateString(language === "pt" ? "pt-BR" : "en-US", {
@@ -78,7 +67,9 @@ const README_PROSE_STYLES = [
   // Horizontal rule
   "[&_hr]:border-muted [&_hr]:my-6",
   // Images — absolutas graças ao GitHub HTML renderer
-  "[&_img]:max-w-full [&_img]:rounded-lg [&_img]:my-3 [&_img]:mx-auto [&_img]:block",
+  // Inline para badges (shields) ficarem lado a lado; imagens grandes ocupam a linha.
+  "[&_img]:inline-block [&_img]:max-w-full [&_img]:h-auto [&_img]:align-middle [&_img]:my-1",
+  "[&_[align=center]]:text-center [&_p:has(>img:only-child)_img]:rounded-lg",
   // Details/summary
   "[&_details]:my-3 [&_summary]:cursor-pointer [&_summary]:font-medium",
   // Alerts (GitHub markdown alerts)
@@ -91,12 +82,17 @@ const ProjectDetailPage = () => {
   const { project, readme } = useProjectDetail(slug);
   const { projects } = useProjects();
 
-  const [readmeRef, readmeInView] = useInView({ triggerOnce: true, threshold: 0.05 });
-  const [relatedRef, relatedInView] = useInView({ triggerOnce: true, threshold: 0.05 });
+  const [readmeExpanded, setReadmeExpanded] = useState(false);
+  const [readmeRef, readmeInView] = useReveal();
+  const [relatedRef, relatedInView] = useReveal();
 
   // Fora do snapshot do build não existe página: o servidor já responde 404
   // para essas URLs, e a navegação no cliente mostra a mesma página.
   if (!project) return <NotFoundPage />;
+
+  // README longo (o do zshrc-config passa de 16.000 px no celular) começa
+  // recolhido; o tamanho do HTML é um indicador bom o bastante.
+  const longReadme = (readme.data?.length ?? 0) > 12_000;
 
   const related = projects
     .filter(
@@ -138,95 +134,93 @@ const ProjectDetailPage = () => {
         />
 
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
-        <div className="container mx-auto px-4 py-12 max-w-4xl">
-          {/* Back button */}
-          <motion.div
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mb-8"
+        <div className="container mx-auto px-4 py-8 md:py-12 max-w-4xl">
+          <Link
+            to="/projects"
+            className="-ml-2 mb-6 inline-flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-foreground md:mb-8"
           >
-            <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-              <Link to="/projects">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {t("projects.detail.back")}
-              </Link>
-            </Button>
-          </motion.div>
+            <ArrowLeft className="h-4 w-4" />
+            {t("projects.detail.back")}
+          </Link>
 
-          {/* Main content */}
           <>
               {/* Sem animação de entrada: é o conteúdo pré-renderizado e o LCP. */}
               <div className="mb-10">
-                {/* Title row */}
-                <div className="flex flex-wrap items-start gap-3 mb-4">
-                  <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold gradient-text flex-1">
-                    {project.name}
-                  </h1>
-                </div>
+                <h1 className="mb-3 break-words text-3xl font-bold gradient-text md:text-4xl lg:text-5xl">
+                  {project.name}
+                </h1>
 
-                {/* Badges row */}
-                <div className="flex flex-wrap gap-2 mb-5">
-                  {project.language && (
-                    <Badge className={`${LANG_COLOR[project.language] ?? "bg-muted"} text-white border-0 gap-1.5`}>
-                      <span className="w-2 h-2 rounded-full bg-white/40 inline-block" />
-                      {project.language}
-                    </Badge>
-                  )}
-                  {project.topics.map((topic) => (
-                    <Badge key={topic} variant="outline" className="text-xs">
-                      <Tag className="mr-1 h-2.5 w-2.5" />
-                      {topic}
-                    </Badge>
-                  ))}
-                </div>
-
-                {/* Description */}
                 {project.description && (
-                  <p className="text-lg text-muted-foreground leading-relaxed mb-6">
+                  <p className="mb-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
                     {project.description}
                   </p>
                 )}
 
-                {/* Stats row */}
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  {[
-                    { icon: Star, value: project.stars, label: t("projects.detail.stars") },
-                    { icon: GitFork, value: project.forks, label: t("projects.detail.forks") },
-                    { icon: AlertCircle, value: project.openIssues, label: t("projects.detail.openIssues") },
-                  ].map(({ icon: Icon, value, label }) => (
-                    <div
-                      key={label}
-                      className="text-center p-4 rounded-xl bg-muted/30 border hover:border-primary/30 transition-colors"
-                    >
-                      <Icon className="h-5 w-5 mx-auto mb-1 text-primary" />
-                      <div className="text-xl font-bold">{value}</div>
-                      <div className="text-xs text-muted-foreground">{label}</div>
+                {/* Fatos do repositório numa linha: no mobile, três cards com "0 forks"
+                    ocupavam meia tela sem dizer nada. */}
+                <dl className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                  {project.language && (
+                    <div className="flex items-center gap-1.5">
+                      <dt className="sr-only">{t("projects.detail.language")}</dt>
+                      <span className={`h-2.5 w-2.5 rounded-full ${LANG_COLOR[project.language] ?? "bg-muted-foreground"}`} aria-hidden />
+                      <dd className="font-medium text-foreground">{project.language}</dd>
                     </div>
-                  ))}
-                </div>
+                  )}
+                  <div className="flex items-center gap-1">
+                    <dt className="sr-only">{t("projects.detail.stars")}</dt>
+                    <Star className="h-4 w-4 text-amber-500" aria-hidden />
+                    <dd>{project.stars} {t("projects.detail.stars")}</dd>
+                  </div>
+                  {project.forks > 0 && (
+                    <div className="flex items-center gap-1">
+                      <dt className="sr-only">{t("projects.detail.forks")}</dt>
+                      <GitFork className="h-4 w-4" aria-hidden />
+                      <dd>{project.forks} {t("projects.detail.forks")}</dd>
+                    </div>
+                  )}
+                  {project.openIssues > 0 && (
+                    <div className="flex items-center gap-1">
+                      <dt className="sr-only">{t("projects.detail.openIssues")}</dt>
+                      <AlertCircle className="h-4 w-4" aria-hidden />
+                      <dd>{project.openIssues} {t("projects.detail.openIssues")}</dd>
+                    </div>
+                  )}
+                  {project.license && (
+                    <div>
+                      <dt className="inline">{t("projects.detail.license")}: </dt>
+                      <dd className="inline">{project.license.replace(/ License$/, "")}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="inline">{t("projects.detail.updatedAt")}: </dt>
+                    <dd className="inline">{formatDate(project.pushedAt, language)}</dd>
+                  </div>
+                  {project.archived && (
+                    <Badge variant="outline">{t("projects.detail.archived")}</Badge>
+                  )}
+                </dl>
 
-                {/* Dates */}
-                <div className="flex flex-wrap gap-4 text-xs text-muted-foreground mb-6">
-                  <span>
-                    {t("projects.detail.createdAt")}: {formatDate(project.createdAt, language)}
-                  </span>
-                  <span>
-                    {t("projects.detail.updatedAt")}: {formatDate(project.updatedAt, language)}
-                  </span>
-                  {project.license && <span>License: {project.license}</span>}
-                </div>
+                {project.topics.length > 0 && (
+                  <ul className="mb-6 flex flex-wrap gap-1.5" aria-label={t("projects.detail.technologies")}>
+                    {project.topics.map((topic) => (
+                      <li key={topic}>
+                        <Badge variant="secondary" className="bg-muted/60 text-xs font-normal text-muted-foreground">
+                          {topic}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-                {/* Action buttons */}
-                <div className="flex flex-wrap gap-3">
-                  <Button asChild className="gradient-primary text-white border-0 btn-enhanced">
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Button asChild variant="gradient" className="h-11 btn-enhanced">
                     <a href={project.htmlUrl} target="_blank" rel="noopener noreferrer">
                       <GitHubIcon className="mr-2 h-4 w-4" />
                       {t("projects.detail.viewOnGitHub")}
                     </a>
                   </Button>
                   {project.homepage && (
-                    <Button asChild variant="outline" className="btn-enhanced">
+                    <Button asChild variant="outline" className="h-11 btn-enhanced">
                       <a href={project.homepage} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="mr-2 h-4 w-4" />
                         {t("projects.live")}
@@ -249,15 +243,32 @@ const ProjectDetailPage = () => {
                     <FolderOpen className="h-5 w-5 text-primary" />
                     <CardTitle className="text-lg">{t("projects.detail.readme")}</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="px-4 sm:px-6">
                     {readme.data ? (
-                      <div className="overflow-x-auto">
+                      <div className="relative">
                         <div
-                          className={README_PROSE_STYLES}
-                          dangerouslySetInnerHTML={{
-                            __html: readme.data,
-                          }}
-                        />
+                          id="project-readme"
+                          className={`overflow-x-auto ${longReadme && !readmeExpanded ? "max-h-[48rem] overflow-y-hidden" : ""}`}
+                        >
+                          <div
+                            className={README_PROSE_STYLES}
+                            dangerouslySetInnerHTML={{
+                              __html: readme.data,
+                            }}
+                          />
+                        </div>
+                        {longReadme && (
+                          <div className={`flex justify-center ${readmeExpanded ? "pt-4" : "absolute inset-x-0 bottom-0 bg-gradient-to-t from-card via-card/90 to-transparent pt-24"}`}>
+                            <Button
+                              variant="outline"
+                              aria-expanded={readmeExpanded}
+                              aria-controls="project-readme"
+                              onClick={() => setReadmeExpanded((open) => !open)}
+                            >
+                              {readmeExpanded ? t("projects.detail.readmeLess") : t("projects.detail.readmeMore")}
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     ) : project.hasReadme && !readme.isError ? (
                       <div className="animate-pulse space-y-3" aria-hidden="true">
@@ -283,36 +294,12 @@ const ProjectDetailPage = () => {
                   animate={relatedInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ duration: 0.6, delay: 0.1 }}
                 >
-                  <h2 className="text-xl font-bold mb-6">
+                  <h2 className="text-xl font-bold mb-4 md:mb-6">
                     {t("projects.detail.relatedProjects")}
                   </h2>
-                  <div className="grid md:grid-cols-3 gap-4">
+                  <div className="grid gap-4 md:grid-cols-3">
                     {related.map((p) => (
-                      <Link key={p.title} to={`/projects/${p.title}`}>
-                        <Card className="card-enhanced group hover:border-primary/30 transition-all duration-200 hover:-translate-y-0.5">
-                          <CardContent className="p-4">
-                            <div className="flex items-start justify-between mb-2">
-                              <h3 className="font-medium text-sm group-hover:text-primary transition-colors truncate flex-1">
-                                {p.title}
-                              </h3>
-                              <div className="flex items-center gap-1 text-muted-foreground ml-2 shrink-0">
-                                <Star className="h-3 w-3" />
-                                <span className="text-xs">{p.stars}</span>
-                              </div>
-                            </div>
-                            <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
-                              {p.description}
-                            </p>
-                            <div className="flex flex-wrap gap-1">
-                              {p.technologies.slice(0, 3).map((tech) => (
-                                <Badge key={tech} variant="outline" className="text-xs py-0">
-                                  {tech}
-                                </Badge>
-                              ))}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
+                      <ProjectCard key={p.title} project={p} />
                     ))}
                   </div>
                 </motion.div>

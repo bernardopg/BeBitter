@@ -1,11 +1,11 @@
 import { useLanguage } from "@/hooks/useLanguage";
 import { m as motion } from "framer-motion";
 import { Briefcase, Rocket, Users } from "lucide-react";
-import { useInView } from "react-intersection-observer";
+import { useReveal } from "@/hooks/useReveal";
 
 export function ServicesHeader() {
   const { t, language } = useLanguage();
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useReveal();
 
   const audiences =
     language === "en"

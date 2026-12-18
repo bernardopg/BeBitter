@@ -1,12 +1,21 @@
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { m as motion } from "framer-motion";
-import { ArrowLeft, Ghost, Home, Mail } from "lucide-react";
+import { CONFIG } from "@/constants/config";
+import { useLanguage } from "@/hooks/useLanguage";
+import { ArrowLeft, BookOpen, FolderGit2, Home, Mail } from "lucide-react";
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
+/**
+ * Página 404. O Apache a serve pré-renderizada (dist/404.html) com status 404,
+ * então o conteúdo aparece sem esperar o JavaScript: nada de animação que
+ * começa com opacity 0. Sem canonical: apontar para a home fazia o buscador
+ * tratar a URL inexistente como cópia da home.
+ */
 const NotFound = () => {
   const location = useLocation();
+  const { language } = useLanguage();
+  const en = language === "en";
 
   useEffect(() => {
     console.error(
@@ -15,119 +24,64 @@ const NotFound = () => {
     );
   }, [location.pathname]);
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.3,
-        staggerChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { duration: 0.5 },
-    },
-  };
+  const shortcuts = [
+    { to: "/", icon: Home, label: en ? "Home" : "Início" },
+    { to: "/projects", icon: FolderGit2, label: en ? "Projects" : "Projetos" },
+    { to: "/blog", icon: BookOpen, label: "Blog" },
+  ];
 
   return (
-    <motion.div
-      className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 p-4"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
+    <div className="flex min-h-[70vh] items-center justify-center px-4 py-16">
       <SEOHead
-        title="Página Não Encontrada - 404"
-        canonical="https://bebitterbebetter.com.br/"
+        title={en ? "Page not found | Bernardo Gomes" : "Página não encontrada | Bernardo Gomes"}
+        description={en ? "This address does not exist on this site." : "O endereço acessado não existe neste site."}
         robots="noindex, follow"
         publisher="Bernardo Gomes"
       />
 
-      <div className="text-center max-w-md w-full">
-        <motion.div variants={itemVariants}>
-          <Ghost className="h-24 w-24 mx-auto mb-6 text-primary animate-pulse" />
-        </motion.div>
-
-        <motion.h1
-          className="text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/60 mb-4"
-          variants={itemVariants}
-        >
+      <div className="w-full max-w-md text-center">
+        <p className="mb-3 text-6xl font-bold gradient-text md:text-7xl" aria-hidden="true">
           404
-        </motion.h1>
+        </p>
+        <h1 className="mb-3 text-2xl font-semibold">
+          {en ? "Page not found" : "Página não encontrada"}
+        </h1>
+        <p className="mb-8 text-muted-foreground">
+          {en
+            ? "This address does not exist, or the page moved. One of these may be what you were looking for:"
+            : "Este endereço não existe ou a página mudou de lugar. Talvez você procure uma destas:"}
+        </p>
 
-        <motion.h2
-          className="text-2xl font-semibold mb-4"
-          variants={itemVariants}
-        >
-          Página não encontrada
-        </motion.h2>
-
-        <motion.p
-          className="text-muted-foreground mb-8 max-w-md mx-auto"
-          variants={itemVariants}
-        >
-          Ops! A página que você está procurando parece ter se perdido no
-          ciberespaço. Vamos te ajudar a voltar ao caminho certo.
-        </motion.p>
-
-        <motion.div className="space-y-4 mb-12" variants={itemVariants}>
-          <Button
-            asChild
-            size="lg"
-            className="w-full group relative overflow-hidden"
-          >
-            <a
-              href="/"
-              className="flex items-center justify-center gap-2"
-              aria-label="Voltar à página inicial"
+        <nav className="mb-6 grid grid-cols-3 gap-3" aria-label={en ? "Shortcuts" : "Atalhos"}>
+          {shortcuts.map(({ to, icon: Icon, label }) => (
+            <Link
+              key={to}
+              to={to}
+              className="flex flex-col items-center gap-2 rounded-xl border bg-card px-2 py-4 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
             >
-              <Home className="h-5 w-5" />
-              Voltar ao Início
-              <div className="absolute inset-0 bg-primary/10 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-            </a>
-          </Button>
+              <Icon className="h-5 w-5 text-primary" aria-hidden />
+              {label}
+            </Link>
+          ))}
+        </nav>
 
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full group relative overflow-hidden"
-            onClick={() => window.history.back()}
-            aria-label="Voltar à página anterior"
-          >
-            <ArrowLeft className="h-5 w-5 mr-2" />
-            Voltar à Página Anterior
-            <div className="absolute inset-0 bg-primary/10 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-          </Button>
-        </motion.div>
+        <Button variant="ghost" className="mb-10 h-11" onClick={() => window.history.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          {en ? "Go back" : "Voltar à página anterior"}
+        </Button>
 
-        <motion.div
-          className="text-sm text-muted-foreground"
-          variants={itemVariants}
-        >
-          <p className="mb-2">Se isso for um erro, me avise:</p>
-          <Button
-            variant="ghost"
-            asChild
-            className="p-0 h-auto font-normal text-primary hover:text-primary/80 hover:bg-transparent"
+        <p className="text-sm text-muted-foreground">
+          {en ? "If this looks like a broken link, let me know:" : "Se parece um link quebrado, me avise:"}
+          <a
+            href={`mailto:${CONFIG.EMAIL}`}
+            className="mt-2 flex items-center justify-center gap-2 break-all text-primary hover:underline"
           >
-            <a
-              href="mailto:bernardo.gomes@bebitterbebetter.com.br"
-              aria-label="Enviar e-mail para suporte"
-            >
-              <Mail className="h-4 w-4 mr-2 inline" />
-              bernardo.gomes@bebitterbebetter.com.br
-            </a>
-          </Button>
-        </motion.div>
+            <Mail className="h-4 w-4 shrink-0" aria-hidden />
+            {CONFIG.EMAIL}
+          </a>
+        </p>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

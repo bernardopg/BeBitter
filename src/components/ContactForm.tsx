@@ -67,7 +67,7 @@ const ContactForm = () => {
               <Input
                 id="contact-name"
                 name="name"
-                placeholder={t("contact.form.name")}
+                placeholder={t("contact.form.namePlaceholder")}
                 value={formData.name}
                 onChange={handleChange}
                 autoComplete="name"
@@ -80,7 +80,7 @@ const ContactForm = () => {
                 id="contact-email"
                 name="email"
                 type="email"
-                placeholder={t("contact.form.email")}
+                placeholder={t("contact.form.emailPlaceholder")}
                 value={formData.email}
                 onChange={handleChange}
                 autoComplete="email"
@@ -93,7 +93,7 @@ const ContactForm = () => {
             <Textarea
               id="contact-message"
               name="message"
-              placeholder={t("contact.form.message")}
+              placeholder={t("contact.form.messagePlaceholder")}
               rows={5}
               value={formData.message}
               onChange={handleChange}

@@ -2,14 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/hooks/useLanguage";
 import { m as motion, useReducedMotion } from "framer-motion";
-import { Coffee, Heart, Mail, MessageCircle } from "lucide-react";
-import { useInView } from "react-intersection-observer";
+import { Mail, MessageCircle } from "lucide-react";
+import { useReveal } from "@/hooks/useReveal";
 
 export function NowContact() {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
-  const [noteRef, noteInView] = useInView({ triggerOnce: true, threshold: 0.1 });
-  const [contactRef, contactInView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [noteRef, noteInView] = useReveal();
+  const [contactRef, contactInView] = useReveal();
 
   const fade = (inView: boolean, delay = 0) => ({
     initial: prefersReducedMotion ? { opacity: 1 } : { opacity: 0 },
@@ -23,7 +23,7 @@ export function NowContact() {
       <motion.section
         ref={noteRef}
         className="mb-20"
-        style={{ contentVisibility: "auto", containIntrinsicSize: "600px" }}
+       
         {...fade(noteInView)}
       >
         <motion.div
@@ -32,8 +32,7 @@ export function NowContact() {
           animate={noteInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 gradient-text flex items-center justify-center gap-2">
-            <Coffee className="h-8 w-8 text-primary" />
+          <h2 className="text-3xl md:text-5xl font-bold mb-4 gradient-text text-balance">
             {t("now.personalNote")}
           </h2>
           <div className="w-24 h-1 gradient-primary mx-auto rounded-full" />
@@ -69,12 +68,11 @@ export function NowContact() {
       <motion.section
         ref={contactRef}
         className="text-center"
-        style={{ contentVisibility: "auto", containIntrinsicSize: "520px" }}
+       
         {...fade(contactInView)}
       >
         <motion.div className="text-center mb-8" {...fade(contactInView, 0.1)}>
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 gradient-text flex items-center justify-center gap-2">
-            <Heart className="h-8 w-8 text-primary" />
+          <h2 className="text-3xl md:text-5xl font-bold mb-4 gradient-text text-balance">
             {t("now.contact.title")}
           </h2>
           <div className="w-24 h-1 gradient-primary mx-auto rounded-full" />

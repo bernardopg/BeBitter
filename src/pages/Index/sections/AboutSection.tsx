@@ -18,6 +18,7 @@ import {
   Palette,
   Star,
   Target,
+  Sparkles,
   Users,
   Zap,
 } from "lucide-react";
@@ -34,7 +35,7 @@ export const AboutSection = () => {
   const { t } = useLanguage();
   const { registerElement, isVisible, getAnimationProps, getStaggeredAnimationProps } = useScrollAnimation();
 
-  const { projects, techStack, totalStars, projectsLoading } = useProjects();
+  const { projects, featuredProjects, totalStars, projectsLoading } = useProjects();
 
   const aboutRef = useRef<HTMLElement>(null);
 
@@ -153,12 +154,12 @@ export const AboutSection = () => {
             <Card className="text-center group card-enhanced">
               <CardHeader className="pb-2 px-3 pt-4 md:px-6 md:pt-6">
                 <div className="w-8 h-8 md:w-12 md:h-12 rounded-full gradient-secondary flex items-center justify-center mx-auto group-hover:gradient-primary group-hover:text-white transition-all duration-300">
-                  <Star className="h-4 w-4 md:h-6 md:w-6 text-primary group-hover:text-white" />
+                  <Sparkles className="h-4 w-4 md:h-6 md:w-6 text-primary group-hover:text-white" />
                 </div>
               </CardHeader>
               <CardContent className="px-3 pb-4 md:px-6 md:pb-6">
                 <div className="text-lg md:text-2xl font-bold gradient-text mb-1">
-                  {projectsLoading ? "..." : techStack.length}
+                  {projectsLoading ? "..." : featuredProjects.length}
                 </div>
                 <div className="text-xs md:text-sm text-muted-foreground">
                   {t("about.stats.experience")}
@@ -169,7 +170,7 @@ export const AboutSection = () => {
             <Card className="text-center group card-enhanced">
               <CardHeader className="pb-2 px-3 pt-4 md:px-6 md:pt-6">
                 <div className="w-8 h-8 md:w-12 md:h-12 rounded-full gradient-secondary flex items-center justify-center mx-auto group-hover:gradient-primary group-hover:text-white transition-all duration-300">
-                  <Users className="h-4 w-4 md:h-6 md:w-6 text-primary group-hover:text-white" />
+                  <Star className="h-4 w-4 md:h-6 md:w-6 text-primary group-hover:text-white" />
                 </div>
               </CardHeader>
               <CardContent className="px-3 pb-4 md:px-6 md:pb-6">
@@ -194,7 +195,7 @@ export const AboutSection = () => {
               {t("about.skills.title")}
             </h3>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
               {skillCategories.map((category, categoryIndex) => (
                 <motion.div
                   key={category.title}
@@ -228,34 +229,6 @@ export const AboutSection = () => {
                 </motion.div>
               ))}
             </div>
-
-            {/* Dynamic Tech Stack from GitHub */}
-            {techStack.length > 0 && (
-              <motion.div
-                className="mt-8 text-center"
-                initial={{ opacity: 0, y: 20 }}
-                animate={
-                  aboutInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }
-                }
-                transition={{ duration: 0.6, delay: 0.8 }}
-              >
-                <h4 className="text-lg font-semibold mb-4">
-                  {t("about.skills.github")}
-                </h4>
-                <div className="flex flex-wrap gap-2 justify-center max-w-2xl mx-auto">
-                  {techStack.slice(0, 12).map((tech) => (
-                    <Badge key={tech} variant="outline" className="text-xs">
-                      {tech}
-                    </Badge>
-                  ))}
-                  {techStack.length > 12 && (
-                    <Badge variant="outline" className="text-xs">
-                      +{techStack.length - 12} {t("projects.more")}
-                    </Badge>
-                  )}
-                </div>
-              </motion.div>
-            )}
           </motion.div>
 
           {/* Values Section */}

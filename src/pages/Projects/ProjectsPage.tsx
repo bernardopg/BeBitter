@@ -1,16 +1,9 @@
+import ProjectCard from "@/components/ProjectCard";
 import SEOHead from "@/components/SEOHead";
 import StructuredData from "@/components/StructuredData";
 import { GitHubIcon } from "@/components/icons/social-icons";
-import { Badge } from "@/components/ui/badge";
 import { CONFIG } from "@/constants/config";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useProjects } from "@/contexts/projects-context";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -18,144 +11,11 @@ import { m as motion } from "framer-motion";
 import {
   Code,
   ExternalLink,
-  FolderOpen,
   Search,
-  Star,
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { useInView } from "react-intersection-observer";
-
-const LANG_COLOR: Record<string, string> = {
-  TypeScript: "bg-blue-500",
-  JavaScript: "bg-yellow-400",
-  Python: "bg-green-500",
-  HTML: "bg-orange-500",
-  CSS: "bg-purple-500",
-  Shell: "bg-gray-500",
-  C: "bg-slate-500",
-  "C++": "bg-slate-600",
-  Nix: "bg-indigo-400",
-  QML: "bg-teal-500",
-};
-
-interface Project {
-  title: string;
-  description: string | null;
-  technologies: string[];
-  githubUrl: string;
-  featured: boolean;
-  stars: number;
-  language?: string | null;
-}
-
-const ProjectCard = ({ project, index }: { project: Project; index: number }) => {
-  const { t } = useLanguage();
-  const slug = project.title;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-    >
-      <Card
-        className={`group flex h-full flex-col card-enhanced card-glow relative overflow-hidden rounded-xl ${
-          project.featured
-            ? "border-primary/30 bg-gradient-to-br from-primary/[0.07] to-transparent"
-            : ""
-        }`}
-      >
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle className="text-base font-semibold leading-snug group-hover:text-primary transition-colors line-clamp-1">
-              {project.title}
-            </CardTitle>
-            {project.stars > 0 && (
-              <div className="flex items-center gap-1 text-amber-500 shrink-0 mt-0.5">
-                <Star className="h-3.5 w-3.5 fill-amber-500/20" />
-                <span className="text-xs font-semibold">{project.stars}</span>
-              </div>
-            )}
-          </div>
-
-          {project.featured && (
-            <Badge className="mt-2 w-fit gradient-primary text-white border-0 text-[10px] uppercase tracking-wide">
-              <Star className="mr-1 h-2.5 w-2.5 fill-white" />
-              {t("projects.featured")}
-            </Badge>
-          )}
-
-          <CardDescription className="text-sm leading-relaxed line-clamp-2 mt-2 min-h-[2.5rem]">
-            {project.description ?? t("projects.empty.description")}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="mt-auto flex flex-col gap-3 pt-0">
-          {project.language && (
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`inline-block w-2.5 h-2.5 rounded-full ${
-                  LANG_COLOR[project.language] ?? "bg-muted-foreground"
-                }`}
-              />
-              <span className="text-xs text-muted-foreground">
-                {project.language}
-              </span>
-            </div>
-          )}
-
-          <div className="flex flex-wrap gap-1.5">
-            {project.technologies.slice(0, 4).map((tech) => (
-              <Badge
-                key={tech}
-                variant="secondary"
-                className="text-[10px] font-medium text-muted-foreground bg-muted/60"
-              >
-                {tech}
-              </Badge>
-            ))}
-            {project.technologies.length > 4 && (
-              <Badge variant="outline" className="text-[10px] text-muted-foreground">
-                +{project.technologies.length - 4}
-              </Badge>
-            )}
-          </div>
-
-          <div className="flex gap-2">
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="btn-enhanced flex-1 text-xs h-9 group-hover:border-primary/40"
-            >
-              <Link to={`/projects/${slug}`}>
-                <FolderOpen className="mr-1.5 h-3.5 w-3.5" />
-                {t("projects.page.viewProject")}
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="px-2.5 h-9"
-              aria-label="Ver no GitHub"
-            >
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <GitHubIcon className="h-4 w-4" />
-              </a>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </motion.div>
-  );
-};
+import { useReveal } from "@/hooks/useReveal";
 
 const ProjectsPage = () => {
   const { t, language } = useLanguage();
@@ -166,8 +26,8 @@ const ProjectsPage = () => {
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"stars" | "name">("stars");
 
-  const [headerRef, headerInView] = useInView({ triggerOnce: true, threshold: 0.1 });
-  const [statsRef, statsInView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [headerRef, headerInView] = useReveal();
+  const [statsRef, statsInView] = useReveal();
 
   const allTechs = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -387,7 +247,7 @@ const ProjectsPage = () => {
 
           {/* Loading Skeleton */}
           {projectsLoading && (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
@@ -410,13 +270,9 @@ const ProjectsPage = () => {
 
           {/* Projects Grid */}
           {!projectsLoading && filtered.length > 0 && (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filtered.map((project, index) => (
-                <ProjectCard
-                  key={project.title}
-                  project={project}
-                  index={index}
-                />
+            <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+              {filtered.map((project) => (
+                <ProjectCard key={project.title} project={project} showFeaturedBadge />
               ))}
             </div>
           )}

@@ -1,111 +1,86 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useLanguage } from "@/hooks/useLanguage";
 import { GitHubIcon } from "@/components/icons/social-icons";
-import { ExternalLink, FolderOpen, Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import type { Project } from "@/contexts/projects-context";
+import { LANG_COLOR } from "@/constants/language-colors";
+import { useLanguage } from "@/hooks/useLanguage";
+import { Star } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface ProjectCardProps {
-  title: string;
-  description: string;
-  technologies: string[];
-  githubUrl?: string;
-  liveUrl?: string;
-  featured?: boolean;
-  stars?: number;
+  project: Project;
+  /** Na home todos os cards são destaques; o selo só informa algo em /projects. */
+  showFeaturedBadge?: boolean;
 }
 
-const ProjectCard = ({
-  title,
-  description,
-  technologies,
-  githubUrl,
-  liveUrl,
-  featured,
-  stars,
-}: ProjectCardProps) => {
+/**
+ * O card inteiro é a área de toque (link esticado no título), o que no mobile
+ * dispensa um botão "Ver projeto" de 36 px por card. O ícone do GitHub fica
+ * acima do link esticado e leva direto ao repositório.
+ */
+const ProjectCard = ({ project, showFeaturedBadge = false }: ProjectCardProps) => {
   const { t } = useLanguage();
+  const tags = project.technologies.filter((tag) => tag !== "featured");
 
   return (
-    <Card
-      className={`card-enhanced card-glow group relative flex h-full flex-col overflow-hidden rounded-xl ${
-        featured
-          ? "border-primary/30 bg-gradient-to-br from-primary/[0.07] to-transparent"
-          : ""
+    <article
+      className={`card-enhanced card-glow group relative flex h-full flex-col gap-3 rounded-xl border bg-card p-4 md:p-5 transition-colors hover:border-primary/40 focus-within:border-primary/60 ${
+        project.featured && showFeaturedBadge ? "border-primary/30" : ""
       }`}
     >
-      <CardHeader className="relative p-4 pb-2 md:p-5 md:pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-sm md:text-base font-semibold leading-snug group-hover:text-primary transition-colors line-clamp-1">
-            {title}
-          </CardTitle>
-          {typeof stars === "number" && stars > 0 && (
-            <div className="flex items-center gap-0.5 text-amber-500 shrink-0 mt-0.5">
-              <Star className="h-3.5 w-3.5 fill-amber-500/20" />
-              <span className="text-xs font-semibold">{stars}</span>
-            </div>
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="min-w-0 text-base font-semibold leading-snug">
+          <Link
+            to={`/projects/${project.title}`}
+            className="break-words group-hover:text-primary transition-colors after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
+          >
+            {project.title}
+          </Link>
+        </h3>
+        <div className="relative z-10 flex shrink-0 items-center gap-1">
+          {project.stars > 0 && (
+            <span className="flex items-center gap-1 px-1 text-xs font-semibold text-amber-500" aria-label={`${project.stars} stars`}>
+              <Star className="h-3.5 w-3.5 fill-amber-500/20" aria-hidden />
+              {project.stars}
+            </span>
           )}
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.title} no GitHub`}
+            className="-m-1 flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <GitHubIcon className="h-4 w-4" />
+          </a>
         </div>
-        {featured && (
-          <Badge className="mt-2 w-fit gradient-primary text-white border-0 text-[10px] uppercase tracking-wide">
-            <Star className="mr-1 h-2.5 w-2.5 fill-white" />
+      </div>
+
+      <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2">
+        {project.description ?? t("projects.empty.description")}
+      </p>
+
+      <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+        {showFeaturedBadge && project.featured && (
+          <Badge className="gradient-primary border-0 text-[10px] uppercase tracking-wide text-white">
             {t("projects.featured")}
           </Badge>
         )}
-        <CardDescription className="text-xs md:text-sm leading-relaxed mt-2 line-clamp-2 min-h-[2.5rem]">
-          {description}
-        </CardDescription>
-      </CardHeader>
-
-      <CardContent className="mt-auto flex flex-col gap-3 p-4 pt-0 md:p-5 md:pt-0">
-        <div className="flex flex-wrap gap-1.5">
-          {technologies.slice(0, 3).map((tech) => (
-            <Badge
-              key={tech}
-              variant="secondary"
-              className="text-[10px] font-medium text-muted-foreground bg-muted/60"
-            >
-              {tech}
-            </Badge>
-          ))}
-          {technologies.length > 3 && (
-            <Badge variant="outline" className="text-[10px] text-muted-foreground">
-              +{technologies.length - 3}
-            </Badge>
-          )}
-        </div>
-
-        <div className="flex gap-1.5">
-          <Button asChild variant="outline" size="sm" className="btn-enhanced flex-1 text-xs h-9 min-w-0 group-hover:border-primary/40">
-            <Link to={`/projects/${title}`}>
-              <FolderOpen className="mr-1.5 h-3.5 w-3.5 shrink-0" />
-              {t("projects.page.viewProject")}
-            </Link>
-          </Button>
-          {githubUrl && (
-            <Button asChild variant="ghost" size="sm" className="px-2.5 h-9 shrink-0" aria-label="GitHub">
-              <a href={githubUrl} target="_blank" rel="noopener noreferrer">
-                <GitHubIcon className="h-4 w-4" />
-              </a>
-            </Button>
-          )}
-          {liveUrl && (
-            <Button asChild variant="gradient" size="sm" className="btn-enhanced px-2.5 h-9 shrink-0" aria-label="Live Demo">
-              <a href={liveUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </Button>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+        {project.language && (
+          <span className="mr-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className={`inline-block h-2.5 w-2.5 rounded-full ${LANG_COLOR[project.language] ?? "bg-muted-foreground"}`} aria-hidden />
+            {project.language}
+          </span>
+        )}
+        {tags.slice(0, 3).map((tech) => (
+          <Badge key={tech} variant="secondary" className="bg-muted/60 text-[10px] font-medium text-muted-foreground">
+            {tech}
+          </Badge>
+        ))}
+        {tags.length > 3 && (
+          <span className="text-[10px] text-muted-foreground">+{tags.length - 3}</span>
+        )}
+      </div>
+    </article>
   );
 };
 

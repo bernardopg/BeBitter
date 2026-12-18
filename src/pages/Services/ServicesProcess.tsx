@@ -2,11 +2,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/hooks/useLanguage";
 import { m as motion } from "framer-motion";
 import { Code2, Layers, Rocket, Sparkles } from "lucide-react";
-import { useInView } from "react-intersection-observer";
+import { useReveal } from "@/hooks/useReveal";
 
 export function ServicesProcess() {
   const { t } = useLanguage();
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useReveal();
 
   const steps = [
     {
@@ -52,7 +52,7 @@ export function ServicesProcess() {
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
         {steps.map((step, index) => (
           <motion.div
             key={step.step}
@@ -62,16 +62,17 @@ export function ServicesProcess() {
             className="relative"
           >
             <Card className="h-full card-enhanced card-glow group rounded-xl">
-              <CardHeader>
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="text-4xl font-bold gradient-text">{step.step}</div>
-                  <div className="w-12 h-12 rounded-2xl gradient-secondary flex items-center justify-center text-primary group-hover:gradient-primary group-hover:text-white transition-all duration-300">
+              <CardHeader className="p-5 md:p-6">
+                <div className="flex items-center gap-3 md:gap-4 md:mb-4">
+                  <div className="text-2xl md:text-4xl font-bold gradient-text tabular-nums">{step.step}</div>
+                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl gradient-secondary flex items-center justify-center text-primary group-hover:gradient-primary group-hover:text-white transition-all duration-300">
                     {step.icon}
                   </div>
+                  <CardTitle className="text-lg md:hidden">{step.title}</CardTitle>
                 </div>
-                <CardTitle className="text-lg">{step.title}</CardTitle>
+                <CardTitle className="hidden md:block text-lg">{step.title}</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-5 pb-5 pt-0 md:px-6 md:pb-6">
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {step.description}
                 </p>

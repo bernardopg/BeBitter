@@ -8,11 +8,11 @@ import { SERVICES_FAQ } from "@/constants/services-faq";
 import { useLanguage } from "@/hooks/useLanguage";
 import { m as motion } from "framer-motion";
 import { CircleHelp } from "lucide-react";
-import { useInView } from "react-intersection-observer";
+import { useReveal } from "@/hooks/useReveal";
 
 export function ServicesFAQ() {
   const { language } = useLanguage();
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useReveal();
   const isEn = language === "en";
 
   return (

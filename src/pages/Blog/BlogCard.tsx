@@ -26,7 +26,8 @@ export function BlogCard({ post, index = 0 }: BlogCardProps) {
   const excerpt =
     language === "en" && post.excerptEn ? post.excerptEn : post.excerpt;
 
-  const formattedDate = new Date(post.date).toLocaleDateString(
+  // Meio-dia UTC: "2026-12-18" sozinho é meia-noite UTC, que no Brasil ainda é dia 17.
+  const formattedDate = new Date(`${post.date}T12:00:00Z`).toLocaleDateString(
     language === "en" ? "en-US" : "pt-BR",
     { year: "numeric", month: "long", day: "numeric" },
   );
@@ -44,8 +45,8 @@ export function BlogCard({ post, index = 0 }: BlogCardProps) {
             slug={post.slug}
             tags={post.tags}
             primaryTag={post.tags[0] && blogTagLabel(post.tags[0], language)}
-            className="aspect-[16/9] w-full transition-transform duration-500 group-hover:scale-[1.03]"
-            iconClassName="h-40 w-40"
+            className="aspect-[5/2] sm:aspect-[16/9] w-full transition-transform duration-500 group-hover:scale-[1.03]"
+            iconClassName="h-28 w-28 sm:h-40 sm:w-40"
           />
         </Link>
         <CardHeader className="pb-2">
@@ -68,7 +69,7 @@ export function BlogCard({ post, index = 0 }: BlogCardProps) {
               {t("blog.featured")}
             </Badge>
           )}
-          <h3 className="font-semibold text-lg leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+          <h3 className="font-semibold text-lg leading-snug line-clamp-3 group-hover:text-primary transition-colors">
             {title}
           </h3>
         </CardHeader>
@@ -78,7 +79,7 @@ export function BlogCard({ post, index = 0 }: BlogCardProps) {
         </CardContent>
 
         <CardFooter className="flex flex-col items-start gap-3 pt-0">
-          <div className="flex flex-wrap gap-1">
+          <div className="hidden sm:flex flex-wrap gap-1">
             {post.tags.slice(0, 3).map((tag) => (
               <Badge key={tag} variant="secondary" className="text-xs">
                 {blogTagLabel(tag, language)}

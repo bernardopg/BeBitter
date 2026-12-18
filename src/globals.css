@@ -29,7 +29,7 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 240 16% 90%;
-    --input: 240 16% 88%;
+    --input: 240 14% 80%;
     --ring: 262 83% 58%;
 
     --radius: 0.85rem;
@@ -87,7 +87,7 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 223 26% 19%;
-    --input: 223 26% 20%;
+    --input: 223 22% 30%;
     --ring: 262 84% 66%;
 
     --brand-cyan: 199 95% 62%;

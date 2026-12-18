@@ -22,6 +22,7 @@ export const buildProjects = (repos: RepoSnapshot[]): Project[] => {
           repo.name as (typeof FEATURED_REPOSITORIES)[number]
         ),
       stars: repo.stars,
+      language: repo.language,
     }));
 
   return mapped.sort((a, b) => {

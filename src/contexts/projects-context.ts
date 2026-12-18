@@ -7,6 +7,7 @@ export interface Project {
   githubUrl: string;
   featured: boolean;
   stars: number;
+  language: string | null;
 }
 
 export interface ProjectsContextType {

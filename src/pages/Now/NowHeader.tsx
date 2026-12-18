@@ -52,6 +52,13 @@ const subscribeToClock = (callback: () => void) => {
 const getClockSnapshot = () => now;
 const getServerClockSnapshot = (): number | null => null;
 
+/**
+ * Data da última revisão do conteúdo desta página. Antes o texto mostrava a
+ * data de hoje do visitante, o que dizia "atualizada hoje" para sempre.
+ * Atualize ao editar os textos de now.* em translations.ts.
+ */
+const NOW_UPDATED_AT = "2026-08-11";
+
 export function NowHeader() {
   const { t, language } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
@@ -84,23 +91,26 @@ export function NowHeader() {
 
   return (
     <MotionDiv id="main-content" className="text-center mb-20">
-      <MotionH1 className="text-5xl md:text-6xl font-bold mb-6 gradient-text">
+      <MotionH1 className="text-4xl md:text-6xl font-bold mb-6 gradient-text">
         {t("now.title")}
       </MotionH1>
 
       <MotionP className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-        {t("now.description")} {currentTime?.toLocaleDateString(locale) ?? ""}
+        {t("now.description")}{" "}
+        <time dateTime={NOW_UPDATED_AT}>
+          {new Date(`${NOW_UPDATED_AT}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}
+        </time>.
       </MotionP>
 
       <MotionDiv
-        className="glass relative mx-auto max-w-md p-8 rounded-2xl mb-8 border"
+        className="glass relative mx-auto max-w-md px-6 py-5 md:p-8 rounded-2xl mb-8 border"
         {...(prefersReducedMotion ? {} : {})}
       >
         <div className="flex items-center justify-center gap-2 mb-4 text-muted-foreground">
           <Clock className="h-5 w-5 text-primary" />
           <span className="text-sm font-medium uppercase tracking-wider">{t("now.clockLabel")}</span>
         </div>
-        <div className="text-5xl md:text-6xl font-mono font-bold gradient-text tabular-nums">
+        <div className="text-4xl md:text-6xl font-mono font-bold gradient-text tabular-nums">
           {currentTime?.toLocaleTimeString(locale, {
             hour: "2-digit",
             minute: "2-digit",

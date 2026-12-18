@@ -116,11 +116,11 @@ export const ContactSection = () => {
                       <div className="font-medium">
                         {copiedEmail ? t("contact.emailCopied") : t("contact.email")}
                       </div>
-                      <div className="text-sm text-muted-foreground group-hover:text-primary transition-colors duration-200 truncate">
+                      <div className="text-sm text-muted-foreground group-hover:text-primary transition-colors duration-200 break-all">
                         {CONFIG.EMAIL}
                       </div>
                     </div>
-                    <div className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="hidden md:block text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
                       {t("contact.clickToCopy")}
                     </div>
                   </motion.button>
@@ -176,19 +176,19 @@ export const ContactSection = () => {
                 }
                 transition={{ duration: 0.6, delay: 0.5 }}
               >
-                <div className="text-center p-4 rounded-xl border bg-primary/5">
+                <div className="text-center px-2 py-4 sm:p-4 rounded-xl border bg-primary/5">
                   <div className="text-2xl font-bold gradient-text">24h</div>
                   <div className="mt-1 text-xs text-muted-foreground leading-tight">
                     {t("contact.responseTime")}
                   </div>
                 </div>
-                <div className="text-center p-4 rounded-xl border bg-primary/5">
+                <div className="text-center px-2 py-4 sm:p-4 rounded-xl border bg-primary/5">
                   <div className="text-2xl font-bold gradient-text">PT/EN</div>
                   <div className="mt-1 text-xs text-muted-foreground leading-tight">
-                    {t("hero.location")}
+                    {t("contact.languages")}
                   </div>
                 </div>
-                <div className="text-center p-4 rounded-xl border bg-primary/5">
+                <div className="text-center px-2 py-4 sm:p-4 rounded-xl border bg-primary/5">
                   <div className="flex items-center justify-center gap-1.5 text-2xl font-bold text-emerald-500">
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
