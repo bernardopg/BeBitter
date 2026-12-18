@@ -86,6 +86,18 @@ describe('ProjectsContext', () => {
     });
   });
 
+  it('does not call the GitHub API on pages that show no projects', async () => {
+    const Wrapper = createWrapper();
+    render(
+      <Wrapper>
+        <p>blog post</p>
+      </Wrapper>,
+    );
+
+    await screen.findByText('blog post');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('should throw error when used outside provider', () => {
     // Suppress console.error for this test
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});

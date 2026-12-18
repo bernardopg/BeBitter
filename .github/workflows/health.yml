@@ -27,7 +27,13 @@ jobs:
         run: |
           set -euo pipefail
           site=bebitterbebetter.com.br
-          bash scripts/check-site.sh "https://$site"
+          # Hostinger drops connections for a minute or two now and then; only
+          # an outage that outlasts a second pass opens the incident.
+          if ! bash scripts/check-site.sh "https://$site"; then
+            echo "::warning::First check failed; checking again in 3 minutes"
+            sleep 180
+            bash scripts/check-site.sh "https://$site"
+          fi
           timeout 15 openssl s_client -servername "$site" -connect "$site:443" </dev/null 2>/dev/null |
             openssl x509 -noout -checkend 1209600
       - name: Reconcile health incident

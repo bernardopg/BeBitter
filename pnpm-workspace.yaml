@@ -3,10 +3,6 @@ allowBuilds:
   esbuild: true
   sharp: true
 
-minimumReleaseAgeExclude:
-  - "@vitejs/plugin-react@6.1.2"
-  - minimatch@11.0.7
-
 overrides:
   "@eslint/plugin-kit": ">=0.7.2"
   "@opentelemetry/core": "^2.8.0"

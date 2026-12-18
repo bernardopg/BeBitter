@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { blogPosts, type ContentSection } from "@/constants/blog-posts";
 import { blogTagLabel } from "@/constants/blog-tags";
 import { useLanguage } from "@/hooks/useLanguage";
+import { metaDescription } from "@/utils/meta-description";
 import { ogImageUrlForPath } from "@/utils/og";
 import { m as motion } from "framer-motion";
 import { ArrowLeft, Clock } from "lucide-react";
@@ -228,7 +229,7 @@ export default function BlogPostPage() {
     <>
       <SEOHead
         title={`${post.title} | Bernardo Gomes`}
-        description={post.excerpt}
+        description={metaDescription(post.excerpt)}
         keywords={post.tags}
         canonical={canonicalUrl}
         ogImage={ogImageUrlForPath(CONFIG.SITE_URL, `/blog/${post.slug}`)}

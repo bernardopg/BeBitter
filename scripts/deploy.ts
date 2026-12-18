@@ -193,13 +193,32 @@ async function upload() {
   }
 }
 
+async function waitForServer() {
+  const waits = [30_000, 60_000, 120_000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      remote();
+      return;
+    } catch (error) {
+      if (attempt === waits.length) throw error;
+      console.warn(`SSH preflight failed; retrying in ${waits[attempt] / 1000}s`);
+      await delay(waits[attempt]);
+    }
+  }
+}
+
 if (!skipBuild) run("pnpm", ["build"]);
 for (const file of ["index.html", ".htaccess", "robots.txt", "sitemap.xml", "feed.xml"]) {
   if (!existsSync(path.join(rootDir, "dist", file))) throw new Error(`Missing dist/${file}`);
 }
 
+// Hostinger's SSH endpoint sometimes refuses connections for a few minutes
+// (the 2026-12-17 delivery failed on "Connection timed out" while the site kept
+// serving). The preflight only verifies the target and changes nothing, so it
+// is safe to retry before the lock is taken.
+await waitForServer();
+
 if (dryRun) {
-  remote();
   await upload();
 } else {
   remote(`mkdir -- ${lock}`);
