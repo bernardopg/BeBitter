@@ -55,15 +55,10 @@ RewriteRule ^(.*)$ https://bebitterbebetter.com.br/$1 [L,R=301]
 # Repositórios renomeados no GitHub: mantém links antigos e ranking de busca.
 RewriteRule ^projects/AutoJoin-for-SteamGifts/?$ /projects/GiftPilot/ [L,R=301]
 
-# SPA fallback
-# O build pré-renderiza cada rota conhecida como arquivo próprio, então o que
-# chega aqui é rota que só existe em runtime (/projects/<repo> vindo da API do
-# GitHub) ou URL inexistente. app-shell.html é o mesmo HTML com o #root vazio:
-# servir /index.html mostraria a home pré-renderizada antes da página certa e
-# faria o React acusar divergência ao hidratar.
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /app-shell.html [L]
+# Sem fallback de SPA: o build pré-renderiza toda rota legítima como arquivo
+# próprio (páginas, posts e /projects/<repo> do snapshot do GitHub). O resto é
+# 404 de verdade, com a página NotFound pré-renderizada e noindex.
+ErrorDocument 404 /404.html
 
 # Headers de segurança aprimorados
 <IfModule mod_headers.c>

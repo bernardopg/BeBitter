@@ -57,7 +57,7 @@ scripts/             # geradores de build, pré-render, deploy e orçamento de b
 
 ## Fontes únicas de dados
 
-- `FEATURED_REPOSITORIES` em [src/constants/config.ts](../src/constants/config.ts): curadoria e ordem dos projetos (os 4 primeiros vão para a home). Sitemap, HTML por rota e OG images importam daqui.
+- `FEATURED_REPOSITORIES` em [src/constants/config.ts](../src/constants/config.ts): curadoria e ordem dos projetos (os 4 primeiros vão para a home). O conjunto de páginas de projeto vem do snapshot gerado por `scripts/fetch-github-data.ts`.
 - Posts em [src/constants/blog-posts.ts](../src/constants/blog-posts.ts) e [blog-posts-2026.ts](../src/constants/blog-posts-2026.ts).
 - Tags dos posts ficam em português nos dados; [blog-tags.ts](../src/constants/blog-tags.ts) traduz o rótulo exibido em inglês e alimenta a busca nos dois idiomas.
 - Textos de interface em [src/constants/translations.ts](../src/constants/translations.ts).
@@ -73,11 +73,11 @@ scripts/             # geradores de build, pré-render, deploy e orçamento de b
 
 `pnpm build` encadeia três etapas:
 
-1. **prebuild**: `sitemap:gen`, `feed:gen` (RSS) e `og:gen` (imagens Open Graph 1200×630 por rota)
+1. **prebuild**: `data:gen` (snapshot dos repositórios e READMEs do GitHub), `sitemap:gen`, `feed:gen` (RSS) e `og:gen` (imagens Open Graph 1200×630 por rota)
 2. **vite build**: bundle com chunks manuais (vendor, ui, router, query, motion, icons), CSS crítico inline e assets gzip + Brotli
 3. **postbuild**: `route-html:gen` (HTML com metadados corretos por rota), `build:ssr` e `prerender` (injeta o HTML renderizado no `#root` de cada rota)
 
-O resultado são 40 rotas pré-renderizadas mais `app-shell.html`, usado como fallback para rotas que só existem em runtime.
+Toda rota legítima sai pré-renderizada (páginas, posts e uma página por repositório público), mais `404.html`, que o Apache serve com status 404 para qualquer outra URL.
 
 O [workflow de produção](../.github/workflows/deploy.yml) valida cada revisão
 da `main`, publica o tarball testado na Hostinger e verifica o site antes de

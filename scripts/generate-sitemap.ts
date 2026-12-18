@@ -4,12 +4,21 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blogPosts } from "../src/constants/blog-posts";
 import { FEATURED_REPOSITORIES } from "../src/constants/config";
+import { loadGithubRepos } from "./lib/github-repos";
 
 const SITE_URL = process.env.VITE_SITE_URL || "https://bebitterbebetter.com.br";
 
+function featuredRank(name: string): number {
+  const index = (FEATURED_REPOSITORIES as readonly string[]).indexOf(name);
+  return index === -1 ? FEATURED_REPOSITORIES.length : index;
+}
+
 const routes = [
   ...["/", "/projects/", "/services/", "/now/", "/blog/"].map((path) => ({ path, lastmod: undefined })),
-  ...FEATURED_REPOSITORIES.map((repo) => ({ path: `/projects/${repo}/`, lastmod: undefined })),
+  // Destaques primeiro, na ordem da curadoria; depois os demais repositórios.
+  ...loadGithubRepos()
+    .sort((a, b) => featuredRank(a.name) - featuredRank(b.name))
+    .map((repo) => ({ path: `/projects/${repo.name}/`, lastmod: repo.pushedAt.slice(0, 10) })),
   ...blogPosts.map((post) => ({
     path: `/blog/${post.slug}/`,
     lastmod: post.updatedAt ?? post.date,

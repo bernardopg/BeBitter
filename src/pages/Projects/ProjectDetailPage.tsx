@@ -23,6 +23,7 @@ import {
   Tag,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import NotFoundPage from "@/pages/NotFound";
 import { useInView } from "react-intersection-observer";
 
 const LANG_COLOR: Record<string, string> = {
@@ -87,76 +88,44 @@ const README_PROSE_STYLES = [
 const ProjectDetailPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const { t, language } = useLanguage();
-  const { data: project, isPending, isError, error } = useProjectDetail(slug ?? "");
+  const { project, readme } = useProjectDetail(slug);
   const { projects } = useProjects();
 
-  const [mainRef, mainInView] = useInView({ triggerOnce: true, threshold: 0.05 });
   const [readmeRef, readmeInView] = useInView({ triggerOnce: true, threshold: 0.05 });
   const [relatedRef, relatedInView] = useInView({ triggerOnce: true, threshold: 0.05 });
+
+  // Fora do snapshot do build não existe página: o servidor já responde 404
+  // para essas URLs, e a navegação no cliente mostra a mesma página.
+  if (!project) return <NotFoundPage />;
 
   const related = projects
     .filter(
       (p) =>
-        p.title !== slug &&
-        p.technologies.some((t) => project?.topics.includes(t))
+        p.title !== project.name &&
+        p.technologies.some((topic) => project.topics.includes(topic))
     )
     .slice(0, 3);
 
-  const pageTitle = project
-    ? `${project.name} — Bernardo Gomes`
-    : t("projects.detail.notFound");
-  const readmeHtml = project?.readme ?? null;
-
-  if (isError) {
-    const is404 = (error as Error).message.includes("not found");
-    return (
-      <>
-        <SEOHead
-          title={pageTitle}
-          description={t("projects.detail.notFoundDesc")}
-          canonical={`https://bebitterbebetter.com.br/projects/${slug}`}
-        />
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center max-w-md mx-auto px-4">
-            <div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-6">
-              <AlertCircle className="h-10 w-10 text-destructive" />
-            </div>
-            <h1 className="text-2xl font-bold mb-3">
-              {is404 ? t("projects.detail.notFound") : "Erro ao carregar"}
-            </h1>
-            <p className="text-muted-foreground mb-6">
-              {t("projects.detail.notFoundDesc")}
-            </p>
-            <Button asChild variant="outline">
-              <Link to="/projects">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {t("projects.detail.back")}
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </>
-    );
-  }
+  const pageTitle = `${project.name} — Bernardo Gomes`;
+  const canonical = `https://bebitterbebetter.com.br/projects/${project.name}/`;
 
   return (
     <>
       <SEOHead
         title={pageTitle}
-        description={project?.description ?? t("projects.page.description")}
-        keywords={project?.topics ?? []}
-        canonical={`https://bebitterbebetter.com.br/projects/${slug}`}
+        description={project.description ?? t("projects.page.description")}
+        keywords={project.topics}
+        canonical={canonical}
         type="article"
         robots="index, follow"
         publisher="Bernardo Gomes"
       />
 
-      {project && (
-        <StructuredData
+      <StructuredData
           pageType="software"
           title={project.name}
           description={project.description ?? ""}
-          url={`https://bebitterbebetter.com.br/projects/${slug}`}
+          url={canonical}
           software={{
             repoUrl: project.htmlUrl,
             language: project.language,
@@ -167,7 +136,6 @@ const ProjectDetailPage = () => {
             dateModified: project.updatedAt,
           }}
         />
-      )}
 
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
         <div className="container mx-auto px-4 py-12 max-w-4xl">
@@ -186,31 +154,10 @@ const ProjectDetailPage = () => {
             </Button>
           </motion.div>
 
-          {/* Loading state */}
-          {isPending && (
-            <div className="animate-pulse space-y-6">
-              <div className="h-10 bg-muted rounded w-2/3" />
-              <div className="h-5 bg-muted rounded w-full" />
-              <div className="h-5 bg-muted rounded w-4/5" />
-              <div className="grid grid-cols-3 gap-4">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-20 bg-muted rounded-xl" />
-                ))}
-              </div>
-              <div className="h-64 bg-muted rounded-xl" />
-            </div>
-          )}
-
           {/* Main content */}
-          {project && (
-            <>
-              <motion.div
-                ref={mainRef}
-                initial={{ opacity: 0, y: 20 }}
-                animate={mainInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6 }}
-                className="mb-10"
-              >
+          <>
+              {/* Sem animação de entrada: é o conteúdo pré-renderizado e o LCP. */}
+              <div className="mb-10">
                 {/* Title row */}
                 <div className="flex flex-wrap items-start gap-3 mb-4">
                   <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold gradient-text flex-1">
@@ -287,7 +234,7 @@ const ProjectDetailPage = () => {
                     </Button>
                   )}
                 </div>
-              </motion.div>
+              </div>
 
               {/* README */}
               <motion.div
@@ -303,14 +250,21 @@ const ProjectDetailPage = () => {
                     <CardTitle className="text-lg">{t("projects.detail.readme")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {readmeHtml ? (
+                    {readme.data ? (
                       <div className="overflow-x-auto">
                         <div
                           className={README_PROSE_STYLES}
                           dangerouslySetInnerHTML={{
-                            __html: readmeHtml,
+                            __html: readme.data,
                           }}
                         />
+                      </div>
+                    ) : project.hasReadme && !readme.isError ? (
+                      <div className="animate-pulse space-y-3" aria-hidden="true">
+                        <div className="h-4 bg-muted rounded w-3/4" />
+                        <div className="h-4 bg-muted rounded w-full" />
+                        <div className="h-4 bg-muted rounded w-5/6" />
+                        <div className="h-40 bg-muted rounded-lg" />
                       </div>
                     ) : (
                       <p className="text-sm text-muted-foreground italic">
@@ -363,8 +317,7 @@ const ProjectDetailPage = () => {
                   </div>
                 </motion.div>
               )}
-            </>
-          )}
+          </>
         </div>
       </div>
     </>

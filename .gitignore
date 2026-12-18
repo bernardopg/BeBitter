@@ -67,3 +67,7 @@ AGENTS.md
 # Playwright reports
 /test-results/
 /playwright-report/
+
+# Snapshot do GitHub gerado no build (scripts/fetch-github-data.ts)
+src/generated/
+public/data/readme/

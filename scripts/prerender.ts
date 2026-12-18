@@ -80,14 +80,10 @@ async function main() {
   const files = findRouteHtmlFiles(DIST);
   let done = 0;
   let skipped = 0;
-  let shellTemplate: string | null = null;
 
   for (const file of files) {
     const route = routeFromFile(file);
     const template = fs.readFileSync(file, "utf-8");
-    if (route === "/") {
-      shellTemplate = template;
-    }
 
     if (!EMPTY_ROOT.test(template)) {
       // Sem o container vazio não há onde injetar, e sobrescrever às cegas
@@ -105,31 +101,30 @@ async function main() {
     console.log(`  ✓ ${route}`);
   }
 
-  writeAppShell(shellTemplate);
+  await renderNotFound(render);
 
   console.log(`\n✅ ${done} rotas pré-renderizadas${skipped ? ` (${skipped} puladas)` : ""}`);
 }
 
 /**
- * Guarda o template sem pré-render como app-shell.html.
+ * Pré-renderiza dist/404.html com a página NotFound.
  *
- * O .htaccess serve este arquivo para URLs que não viraram arquivo no build.
- * São dois casos: 404 de verdade, e rotas legítimas que só existem em runtime
- * (/projects/<repo> resolvido pela API do GitHub). Nos dois, qualquer markup
- * pré-renderizado estaria errado — servir a home faria o usuário ver a home
- * antes do 404, e o React acusaria divergência ao hidratar. Com o #root vazio o
- * cliente monta do zero, que é o comportamento correto para rota desconhecida.
+ * Toda rota legítima virou arquivo no build (inclusive /projects/<repo>, a
+ * partir do snapshot do GitHub), então o que não existe recebe 404 de verdade
+ * do Apache via ErrorDocument, com esta página. Antes havia um app-shell.html
+ * vazio servido com 200 para qualquer URL: soft 404 para os buscadores.
  */
-function writeAppShell(template: string | null): void {
-  if (!template) {
-    console.warn("  ! dist/index.html não encontrado — app-shell.html não gerado");
-    return;
+async function renderNotFound(render: (url: string) => Promise<string>): Promise<void> {
+  const file = path.join(DIST, "404.html");
+  if (!fs.existsSync(file)) {
+    throw new Error("dist/404.html não encontrado — rode route-html:gen antes");
   }
-
-  const shellPath = path.join(DIST, "app-shell.html");
-  fs.writeFileSync(shellPath, template, "utf-8");
-  recompress(shellPath, template);
-  console.log("  ✓ app-shell.html (fallback de rotas não pré-renderizadas)");
+  const template = fs.readFileSync(file, "utf-8");
+  const appHtml = await render("/404");
+  const html = template.replace(EMPTY_ROOT, `<div id="root">${appHtml}</div>`);
+  fs.writeFileSync(file, html, "utf-8");
+  recompress(file, html);
+  console.log("  ✓ 404.html");
 }
 
 main()
