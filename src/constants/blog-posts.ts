@@ -1,5 +1,6 @@
 import { editorialReviews } from "./blog-editorial-review";
 import { newPosts } from "./blog-posts-2026";
+import { decemberPosts } from "./blog-posts-december-2026";
 import { novemberPosts } from "./blog-posts-november-2026";
 
 export type ContentSection =
@@ -28,6 +29,7 @@ export interface BlogPost {
 }
 
 const catalog: BlogPost[] = [
+  ...decemberPosts,
   ...novemberPosts,
   ...newPosts,
   {
