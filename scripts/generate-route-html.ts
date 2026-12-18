@@ -11,6 +11,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { blogPosts, type BlogPost } from "../src/constants/blog-posts";
 import { articleImageUrls, ogImageUrlForPath } from "../src/utils/og.js";
+import { metaDescription } from "../src/utils/meta-description.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -209,7 +210,7 @@ async function generateRouteHtml() {
     routes.push({
       path: `/blog/${post.slug}`,
       title: `${post.title} | Bernardo Gomes`,
-      description: post.excerpt || post.title,
+      description: metaDescription(post.excerpt || post.title),
       ogType: "article",
       article: post,
     });

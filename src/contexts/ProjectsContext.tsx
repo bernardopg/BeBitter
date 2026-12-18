@@ -1,6 +1,6 @@
 import { FEATURED_REPOSITORIES } from "@/constants/config";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import {
   Project,
   ProjectsContext,
@@ -77,6 +77,8 @@ const fetchRepos = async (): Promise<Project[]> => {
 };
 
 export const ProjectsProvider = ({ children }: { children: ReactNode }) => {
+  const [requested, setRequested] = useState(false);
+  const requestProjects = useCallback(() => setRequested(true), []);
   const {
     data: projects = [],
     isPending: projectsLoading,
@@ -88,6 +90,7 @@ export const ProjectsProvider = ({ children }: { children: ReactNode }) => {
     staleTime: 10 * 60 * 1000,
     gcTime: 20 * 60 * 1000,
     retry: 0,
+    enabled: requested,
   });
 
   const projectsError = isError
@@ -113,6 +116,7 @@ export const ProjectsProvider = ({ children }: { children: ReactNode }) => {
     projectsLoading,
     projectsError,
     techStack,
+    requestProjects,
   };
 
   return (
