@@ -12,6 +12,7 @@ import { fileURLToPath } from "url";
 import { blogPosts, type BlogPost } from "../src/constants/blog-posts";
 import { articleImageUrls, ogImageUrlForPath } from "../src/utils/og.js";
 import { metaDescription } from "../src/utils/meta-description.js";
+import { loadGithubRepos } from "./lib/github-repos";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -216,14 +217,16 @@ async function generateRouteHtml() {
     });
   }
 
-  // Projetos em destaque (fonte única: src/constants/config.ts)
-  const { FEATURED_REPOSITORIES } = await import("../src/constants/config.js");
-  const projects = [...FEATURED_REPOSITORIES];
-  for (const proj of projects) {
+  // Todos os repositórios públicos do snapshot do build
+  for (const repo of loadGithubRepos()) {
     routes.push({
-      path: `/projects/${proj}`,
-      title: `${proj} — Projeto Open Source | Bernardo Gomes`,
-      description: `Detalhes do projeto open source ${proj}: código, tecnologias utilizadas e contribuições.`,
+      path: `/projects/${repo.name}`,
+      title: `${repo.name} — Projeto Open Source | Bernardo Gomes`,
+      description: metaDescription(
+        repo.description
+          ? `${repo.description} Código, tecnologias e README do projeto ${repo.name}.`
+          : `Projeto open source ${repo.name}: código, tecnologias utilizadas e README.`,
+      ),
     });
   }
 
@@ -237,6 +240,18 @@ async function generateRouteHtml() {
     count++;
     console.log(`  ✓ ${route.path}`);
   }
+
+  // Página de erro servida pelo Apache (ErrorDocument 404) para qualquer URL
+  // que não virou arquivo no build. noindex e sem canonical: não é conteúdo.
+  const notFound = injectMeta(baseHtml, {
+    path: "/404",
+    title: "Página não encontrada | Bernardo Gomes",
+    description: "O endereço acessado não existe neste site.",
+  })
+    .replace(/<meta name="robots"\s+content="[^"]*"\s*\/?>/, '<meta name="robots" content="noindex, follow" />')
+    .replace(/\s*<link rel="canonical"[^>]*>/, "");
+  fs.writeFileSync(path.join(DIST, "404.html"), notFound, "utf-8");
+  console.log("  ✓ 404.html");
 
   console.log(`\n✅ ${count} rotas com HTML pré-gerado`);
 }

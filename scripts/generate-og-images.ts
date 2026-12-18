@@ -9,7 +9,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { blogPosts } from "../src/constants/blog-posts";
-import { FEATURED_REPOSITORIES } from "../src/constants/config";
+import { loadGithubRepos } from "./lib/github-repos";
 import { articleImageVariants, ogImageNameForPath } from "../src/utils/og";
 
 const OUT_DIR = resolve("public/images/og");
@@ -61,7 +61,7 @@ const specs: OgSpec[] = [
     subtitle: `${post.readingTime} min de leitura · ${post.tags.join(" · ")}`,
     badge: "Blog",
   })),
-  ...FEATURED_REPOSITORIES.map((repo) => ({
+  ...loadGithubRepos().map(({ name: repo }) => ({
     path: `/projects/${repo}`,
     title: wrapTitle(repo),
     subtitle: "Projeto open source",

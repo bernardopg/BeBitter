@@ -5,7 +5,7 @@ import { AboutSection } from "../AboutSection";
 vi.mock("@/contexts/projects-context", () => ({
   useProjects: () => ({
     projects: [{ title: "Project 1" }, { title: "Project 2" }],
-    featuredProjects: [],
+    featuredProjects: [{ title: "Project 1" }, { title: "Project 3" }, { title: "Project 4" }],
     totalStars: 42,
     projectsLoading: false,
     projectsError: null,
@@ -82,9 +82,9 @@ describe("AboutSection", () => {
     expect(screen.getByText("2")).toBeInTheDocument();
   });
 
-  it("renders techStack and totalStars from context", () => {
+  it("renders curated project count and totalStars from context", () => {
     render(<AboutSection />);
-    expect(screen.getByText("5")).toBeInTheDocument();
+    expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.getByText("42")).toBeInTheDocument();
   });
 });

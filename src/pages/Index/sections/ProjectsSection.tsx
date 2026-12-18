@@ -5,19 +5,18 @@ import { useProjects } from "@/contexts/projects-context";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { m as motion } from "framer-motion";
-import { Code, ExternalLink, Rocket, TrendingUp } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Code, Rocket } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 export const ProjectsSection = () => {
   const { t } = useLanguage();
-  const { trackButtonClick, trackProjectView } = useAnalytics();
+  const { trackProjectView } = useAnalytics();
   const { registerElement, isVisible, getAnimationProps, getStaggeredAnimationProps } = useScrollAnimation();
 
-  const { projects, featuredProjects, totalStars, projectsLoading, projectsError } = useProjects();
+  const { featuredProjects, projectsLoading, projectsError } = useProjects();
 
   const projectsRef = useRef<HTMLElement>(null);
-  const [showAllProjects, setShowAllProjects] = useState(false);
 
   const projectsInView = isVisible('projects');
 
@@ -29,14 +28,7 @@ export const ProjectsSection = () => {
 
   // Homepage mostra no máximo 4 projetos em destaque; a página /projects tem todos
   const HOMEPAGE_MAX = 4;
-  const displayProjects = showAllProjects
-    ? projects
-    : featuredProjects.slice(0, HOMEPAGE_MAX);
-
-  const handleViewAllClick = () => {
-    setShowAllProjects(!showAllProjects);
-    trackButtonClick(showAllProjects ? "show_featured_projects" : "show_all_projects", "projects");
-  };
+  const displayProjects = featuredProjects.slice(0, HOMEPAGE_MAX);
 
   const handleProjectView = (projectName: string) => {
     trackProjectView(projectName, "projects_section");
@@ -93,43 +85,6 @@ export const ProjectsSection = () => {
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               {t("projects.description")}
             </p>
-
-            {/* Stats */}
-            <motion.div
-              className="grid grid-cols-3 gap-4 max-w-sm mx-auto pt-6 md:pt-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={
-                projectsInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }
-              }
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <div className="text-center group">
-                <div className="text-2xl font-bold gradient-text group-hover:scale-110 transition-transform">
-                  {projectsLoading ? "..." : projects.length}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  {t("projects.stats.total")}
-                </div>
-              </div>
-
-              <div className="text-center group">
-                <div className="text-2xl font-bold gradient-text group-hover:scale-110 transition-transform">
-                  {projectsLoading ? "..." : totalStars}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  {t("projects.stats.stars")}
-                </div>
-              </div>
-
-              <div className="text-center group">
-                <div className="text-2xl font-bold gradient-text group-hover:scale-110 transition-transform">
-                  {featuredProjects.length}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  {t("projects.stats.featured")}
-                </div>
-              </div>
-            </motion.div>
           </motion.div>
 
           {/* Loading State */}
@@ -174,14 +129,7 @@ export const ProjectsSection = () => {
                   }
                   onViewportEnter={() => handleProjectView(project.title)}
                 >
-                  <ProjectCard
-                    title={project.title}
-                    description={project.description ?? ""}
-                    technologies={project.technologies}
-                    githubUrl={project.githubUrl}
-                    featured={project.featured}
-                    stars={project.stars}
-                  />
+                  <ProjectCard project={project} />
                 </motion.div>
               ))}
             </motion.div>
@@ -210,28 +158,6 @@ export const ProjectsSection = () => {
               }
               transition={{ duration: 0.6, delay: 0.6 }}
             >
-              {projects.length > featuredProjects.length && (
-                <Button
-                  variant="outline"
-                  onClick={handleViewAllClick}
-                  className="group btn-enhanced border-primary/20 hover:border-primary/40 hover:bg-primary/5"
-                >
-                  {showAllProjects ? (
-                    <>
-                      <TrendingUp className="mr-2 h-4 w-4" />
-                      {t("projects.showLess")}
-                    </>
-                  ) : (
-                    <>
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      {t("projects.showAll")}
-                      <span className="ml-1 text-xs text-muted-foreground">
-                        ({projects.length - featuredProjects.length} {t("projects.more")})
-                      </span>
-                    </>
-                  )}
-                </Button>
-              )}
               <Button asChild variant="gradient" size="lg" className="btn-enhanced">
                 <Link to="/projects">
                   <Rocket className="mr-2 h-4 w-4" />

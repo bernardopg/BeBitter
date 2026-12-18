@@ -48,6 +48,8 @@ jobs:
         run: pnpm test:run
 
       - name: Build project
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm build
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium

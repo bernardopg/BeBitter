@@ -167,12 +167,13 @@ export const HeroSection = () => {
 
             {/* Social Links */}
             <div
-              className="animate-enter flex gap-4 justify-center lg:justify-start"
+              className="animate-enter flex gap-1 justify-center lg:justify-start"
               style={{ "--enter-delay": "0.4s" } as React.CSSProperties}
             >
               <Button
                 variant="ghost"
                 size="icon"
+                className="h-11 w-11"
                 onClick={() => handleSocialClick("GitHub", CONFIG.GITHUB_URL)}
                 asChild
               >
@@ -189,6 +190,7 @@ export const HeroSection = () => {
               <Button
                 variant="ghost"
                 size="icon"
+                className="h-11 w-11"
                 onClick={() => handleSocialClick("GitLab", CONFIG.GITLAB_URL)}
                 asChild
               >
@@ -205,6 +207,7 @@ export const HeroSection = () => {
               <Button
                 variant="ghost"
                 size="icon"
+                className="h-11 w-11"
                 onClick={() => handleSocialClick("LinkedIn", CONFIG.LINKEDIN_URL)}
                 asChild
               >
@@ -221,6 +224,7 @@ export const HeroSection = () => {
               <Button
                 variant="ghost"
                 size="icon"
+                className="h-11 w-11"
                 onClick={() => handleSocialClick("Instagram", CONFIG.INSTAGRAM_URL)}
                 asChild
               >
@@ -237,6 +241,7 @@ export const HeroSection = () => {
               <Button
                 variant="ghost"
                 size="icon"
+                className="h-11 w-11"
                 onClick={() => handleSocialClick("X", CONFIG.X_URL)}
                 asChild
               >
@@ -253,6 +258,7 @@ export const HeroSection = () => {
               <Button
                 variant="ghost"
                 size="icon"
+                className="h-11 w-11"
                 onClick={() => handleSocialClick("Sponsor", CONFIG.SPONSOR_URL)}
                 asChild
               >

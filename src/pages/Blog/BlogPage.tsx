@@ -1,5 +1,6 @@
 import SEOHead from "@/components/SEOHead";
 import StructuredData from "@/components/StructuredData";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { blogPosts } from "@/constants/blog-posts";
 import { blogTagLabel } from "@/constants/blog-tags";
@@ -10,6 +11,7 @@ import { Search, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { BlogCard } from "./BlogCard";
 
+const PAGE_SIZE = 12;
 const allTags = Array.from(new Set(blogPosts.flatMap((p) => p.tags))).sort();
 
 export default function BlogPage() {
@@ -20,6 +22,13 @@ export default function BlogPage() {
   // Digitar continua fluido mesmo se a lista crescer: o campo atualiza na hora,
   // a filtragem da grade acompanha em segundo plano.
   const deferredQuery = useDeferredValue(query);
+
+  // Lista paginada no mobile e no desktop: 42 cards de uma vez davam uma página
+  // de ~20.000 px no celular. Trocar filtro ou busca volta para a 1ª página.
+  const filterKey = `${activeTag ?? ""}|${deferredQuery}`;
+  const [page, setPage] = useState({ key: filterKey, limit: PAGE_SIZE });
+  const limit = page.key === filterKey ? page.limit : PAGE_SIZE;
+  const setLimit = (next: (n: number) => number) => setPage({ key: filterKey, limit: next(limit) });
 
   // Ordena pelo rótulo exibido, que muda com o idioma.
   const sortedTags = useMemo(
@@ -133,11 +142,13 @@ export default function BlogPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="flex flex-wrap gap-2 justify-center mb-10"
+            className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mb-10 sm:flex-wrap sm:justify-center sm:overflow-x-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
           >
             <button
+              type="button"
+              aria-pressed={activeTag === null}
               onClick={() => setActiveTag(null)}
-              className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 activeTag === null
                   ? "gradient-primary text-white"
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -148,8 +159,10 @@ export default function BlogPage() {
             {sortedTags.map((tag) => (
               <button
                 key={tag}
+                type="button"
+                aria-pressed={activeTag === tag}
                 onClick={() => setActiveTag(tag === activeTag ? null : tag)}
-                className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                   activeTag === tag
                     ? "gradient-primary text-white"
                     : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -170,11 +183,20 @@ export default function BlogPage() {
               {t("blog.noResults")}
             </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {sorted.map((post, i) => (
-                <BlogCard key={post.slug} post={post} index={i} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+                {sorted.slice(0, limit).map((post, i) => (
+                  <BlogCard key={post.slug} post={post} index={i % PAGE_SIZE} />
+                ))}
+              </div>
+              {sorted.length > limit && (
+                <div className="mt-10 flex justify-center">
+                  <Button variant="outline" size="lg" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+                    {t("blog.loadMore").replace("{count}", String(sorted.length - limit))}
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

@@ -27,6 +27,12 @@ for route in / /blog/ /services/ /now/; do
   if [[ $route == / ]]; then cp "$scratch/page" "$scratch/home"; fi
 done
 
+missing="/pagina-que-nao-existe-$(date +%s)/"
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' --connect-timeout 8 --max-time 20 \
+  --retry 2 --retry-all-errors "$site$missing")
+if [[ $status != 404 ]]; then echo "$missing: esperado 404, recebido $status" >&2; exit 1; fi
+echo '404 OK'
+
 fetch /robots.txt "$scratch/robots" text/plain
 grep -Fq 'Sitemap:' "$scratch/robots"
 fetch /sitemap.xml "$scratch/sitemap" application/xml

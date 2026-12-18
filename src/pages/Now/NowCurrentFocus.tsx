@@ -8,13 +8,13 @@ import {
 } from "@/components/ui/card";
 import { useLanguage } from "@/hooks/useLanguage";
 import { m as motion, useReducedMotion } from "framer-motion";
-import { Code, Lightbulb, Target, Zap } from "lucide-react";
-import { useInView } from "react-intersection-observer";
+import { Code, Lightbulb, Target } from "lucide-react";
+import { useReveal } from "@/hooks/useReveal";
 
 export function NowCurrentFocus() {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useReveal();
 
   const currentFocus = [
     {
@@ -41,7 +41,7 @@ export function NowCurrentFocus() {
     <motion.section
       ref={ref}
       className="mb-20"
-      style={{ contentVisibility: "auto", containIntrinsicSize: "800px" }}
+     
       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
       animate={inView ? { opacity: 1 } : { opacity: 0 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
@@ -52,8 +52,7 @@ export function NowCurrentFocus() {
         animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
         transition={{ duration: 0.6, delay: 0.2 }}
       >
-        <h2 className="text-4xl md:text-5xl font-bold mb-4 gradient-text flex items-center justify-center gap-2">
-          <Zap className="h-8 w-8 text-primary" />
+        <h2 className="text-3xl md:text-5xl font-bold mb-4 gradient-text text-balance">
           {t("now.currentFocus")}
         </h2>
         <div className="w-24 h-1 gradient-primary mx-auto rounded-full" />

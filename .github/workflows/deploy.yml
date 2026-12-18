@@ -64,6 +64,7 @@ jobs:
           VITE_SITE_URL: https://bebitterbebetter.com.br
           VITE_GA_TRACKING_ID: ${{ secrets.VITE_GA_TRACKING_ID }}
           VITE_CAL_URL: ${{ vars.VITE_CAL_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm ci:check
       - if: steps.archive.outputs.reused != 'true'
         run: pnpm exec playwright install --with-deps chromium

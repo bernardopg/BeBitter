@@ -5,11 +5,11 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { m as motion } from "framer-motion";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons/social-icons";
 import { ArrowRight, Rocket } from "lucide-react";
-import { useInView } from "react-intersection-observer";
+import { useReveal } from "@/hooks/useReveal";
 
 export function ServicesCTA() {
   const { t, language } = useLanguage();
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useReveal();
 
   return (
     <motion.section
@@ -20,14 +20,14 @@ export function ServicesCTA() {
       transition={{ duration: 0.8 }}
     >
       <Card className="glass card-enhanced max-w-3xl mx-auto">
-        <CardContent className="p-12">
-          <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center text-white mx-auto mb-6">
-            <Rocket className="h-10 w-10" />
+        <CardContent className="px-6 py-10 md:p-12">
+          <div className="w-14 h-14 md:w-20 md:h-20 rounded-full gradient-primary flex items-center justify-center text-white mx-auto mb-6">
+            <Rocket className="h-7 w-7 md:h-10 md:w-10" />
           </div>
 
-          <h2 className="text-3xl font-bold mb-4">{t("services.cta.title")}</h2>
+          <h2 className="text-2xl md:text-3xl font-bold mb-4 text-balance">{t("services.cta.title")}</h2>
 
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
             {t("services.cta.description")}
           </p>
 

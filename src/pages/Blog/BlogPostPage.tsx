@@ -270,8 +270,8 @@ export default function BlogPostPage() {
               slug={post.slug}
               tags={post.tags}
               primaryTag={post.tags[0] && blogTagLabel(post.tags[0], language)}
-              className="mb-8 aspect-[2/1] w-full rounded-2xl border"
-              iconClassName="h-56 w-56"
+              className="mb-8 aspect-[5/2] sm:aspect-[2/1] w-full rounded-2xl border"
+              iconClassName="h-36 w-36 sm:h-56 sm:w-56"
             />
 
             <header className="mb-10">
@@ -282,11 +282,11 @@ export default function BlogPostPage() {
                   </Badge>
                 ))}
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-4">
+              <h1 className="text-[1.75rem] sm:text-3xl md:text-4xl font-bold leading-tight mb-4 text-balance">
                 {title}
               </h1>
-              <p className="text-lg text-muted-foreground mb-6">{excerpt}</p>
-              <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground border-t border-border pt-4">
+              <p className="text-base sm:text-lg text-muted-foreground mb-6">{excerpt}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground border-t border-border pt-4">
                 <span>
                   {t("blog.publishedOn")}{" "}
                   <time dateTime={post.date}>{formatDate(post.date)}</time>
@@ -297,12 +297,10 @@ export default function BlogPostPage() {
                     <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
                   </span>
                 )}
-                <span>·</span>
                 <span className="flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5" />
                   {post.readingTime} {t("blog.readingTime")}
                 </span>
-                <span>·</span>
                 <span>
                   {t("blog.by")} {post.author}
                 </span>
@@ -313,28 +311,38 @@ export default function BlogPostPage() {
               {post.content.map((section, i) => renderSection(section, i))}
               {post.sources && (
                 <section aria-labelledby="sources-heading">
-                  <h2 id="sources-heading" className="text-2xl font-bold mt-10 mb-4">Fontes</h2>
-                  <ul className="list-disc list-inside space-y-2">
-                    {post.sources.map((source) => (
-                      <li key={source.url}>
-                        <a className="text-primary underline" href={source.url}
+                  <h2 id="sources-heading" className="text-2xl font-bold mt-12 mb-4">{language === "en" ? "Sources" : "Fontes"}</h2>
+                  <ol className="space-y-3 text-sm">
+                    {post.sources.map((source, index) => (
+                      <li key={source.url} className="flex gap-3">
+                        <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{index + 1}.</span>
+                        <a className="min-w-0 break-words text-foreground underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
+                          href={source.url} target="_blank" rel="noopener noreferrer"
                           onClick={() => trackReference("source", new URL(source.url).hostname)}>
                           {source.title}
+                          <span className="ml-2 text-xs text-muted-foreground no-underline">{new URL(source.url).hostname.replace(/^www\./, "")}</span>
                         </a>
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </section>
               )}
               {relatedPosts?.length ? (
                 <section aria-labelledby="related-heading">
-                  <h2 id="related-heading" className="text-2xl font-bold mt-10 mb-4">Leia também</h2>
-                  <ul className="list-disc list-inside space-y-2">
+                  <h2 id="related-heading" className="text-2xl font-bold mt-12 mb-4">{language === "en" ? "Keep reading" : "Leia também"}</h2>
+                  <ul className="grid gap-3 sm:grid-cols-2">
                     {relatedPosts.map((related) => related && (
                       <li key={related.slug}>
-                        <Link className="text-primary underline" to={`/blog/${related.slug}/`}
+                        <Link
+                          className="flex h-full flex-col gap-1 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40"
+                          to={`/blog/${related.slug}/`}
                           onClick={() => trackReference("related", related.slug)}>
-                          {related.title}
+                          <span className="text-xs text-muted-foreground">
+                            {related.tags[0] && blogTagLabel(related.tags[0], language)} · {related.readingTime} {t("blog.readingTime")}
+                          </span>
+                          <span className="font-semibold leading-snug">
+                            {language === "en" && related.titleEn ? related.titleEn : related.title}
+                          </span>
                         </Link>
                       </li>
                     ))}
