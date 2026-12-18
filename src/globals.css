@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
 
+/* Mesmo respiro lateral em cabeçalho, seções e rodapé em todas as larguras,
+   para o logo e o conteúdo alinharem na mesma coluna. */
+@utility container {
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
 @layer base {
   :root {
     /* ---- Light theme (clean, premium) ---- */

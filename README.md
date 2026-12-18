@@ -56,51 +56,65 @@ I'm also a **medical student**. That shapes how I build software: clear flows, a
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3><a href="https://github.com/bernardopg/AiOverviewControl">AiOverviewControl</a></h3>
-      <a href="https://github.com/bernardopg/AiOverviewControl"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/AiOverviewControl?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
-      <p>Desktop widget for <b>DankMaterialShell</b> that shows quota, billing, and usage for <b>40+ AI providers</b> (Claude, Codex, Copilot, OpenRouter…) at a glance. My most-starred project, built for Hyprland and niri setups.</p>
-      <sub><code>QML</code> · <code>Quickshell</code> · <code>Shell</code> · <code>Linux</code></sub>
+      <h3><a href="https://github.com/bernardopg/wingdrive">WingDrive</a></h3>
+      <a href="https://github.com/bernardopg/wingdrive"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/wingdrive?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
+      <p><b>Local-first file manager</b> for Linux that brings local disks, external drives and cloud volumes into one library: a Rust daemon, a Tauri desktop app, a CLI, a web server and peer-to-peer sync.</p>
+      <sub><code>Rust</code> · <code>Tauri</code> · <code>SQLite FTS5</code> · <code>Iroh/QUIC</code> · <code>React</code></sub>
     </td>
     <td width="50%" valign="top">
-      <h3><a href="https://github.com/bernardopg/ioruba">ioruba</a></h3>
-      <a href="https://github.com/bernardopg/ioruba"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/ioruba?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
-      <p>A <b>DIY Arduino-driven audio mixer</b>: physical knobs control master, per-application, sink, and source volume on Linux, with a cross-platform desktop app shipped for Linux, Windows, and macOS.</p>
-      <sub><code>Tauri 2</code> · <code>Rust</code> · <code>React</code> · <code>TypeScript</code> · <code>Arduino</code></sub>
+      <h3><a href="https://github.com/bernardopg/bitter-browser">Bitter Browser</a></h3>
+      <a href="https://github.com/bernardopg/bitter-browser"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/bitter-browser?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
+      <p>A focused, <b>native web browser</b> for the Linux desktop with a built-in <b>MCP server</b>, so AI agents can drive it in a separate profile, sandboxed by WebKit.</p>
+      <sub><code>Rust</code> · <code>GTK 4</code> · <code>libadwaita</code> · <code>WebKitGTK</code> · <code>MCP</code></sub>
     </td>
   </tr>
   <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/bernardopg/ioruba">Ioruba</a></h3>
+      <a href="https://github.com/bernardopg/ioruba"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/ioruba?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
+      <p>A <b>DIY Arduino-driven audio mixer</b>: physical knobs control master, per-application and microphone volume, with a desktop app shipped for Linux, Windows and macOS.</p>
+      <sub><code>Tauri 2</code> · <code>Rust</code> · <code>React</code> · <code>TypeScript</code> · <code>Arduino</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/bernardopg/AiOverviewControl">AiOverviewControl</a></h3>
+      <a href="https://github.com/bernardopg/AiOverviewControl"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/AiOverviewControl?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
+      <p>Desktop widget for <b>DankMaterialShell</b> that shows quota, billing and usage for <b>50+ AI providers</b> at a glance. My most-starred project.</p>
+      <sub><code>QML</code> · <code>Quickshell</code> · <code>Shell</code> · <code>Linux</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/bernardopg/streamworks">StreamWorks</a></h3>
+      <a href="https://github.com/bernardopg/streamworks"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/streamworks?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
+      <p><b>Local-first IPTV player</b>: merges your playlists, validates every channel and plays only what works, on desktop, PWA and Android/TV. Tracked by OpenSSF Scorecard.</p>
+      <sub><code>Python</code> · <code>Electron</code> · <code>PWA</code> · <code>Android TV</code> · <code>Kodi</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/bernardopg/doctoralia-scrapper">Doctoralia Scrapper</a></h3>
+      <a href="https://github.com/bernardopg/doctoralia-scrapper"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/doctoralia-scrapper?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
+      <p>From patient review to reply: collects Doctoralia reviews, scores sentiment, drafts responses for <b>human review</b> and sends reports to Telegram. Published on PyPI.</p>
+      <sub><code>Python</code> · <code>FastAPI</code> · <code>Redis/RQ</code> · <code>Selenium</code> · <code>n8n</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/bernardopg/full-upgrade">full-upgrade</a></h3>
+      <a href="https://github.com/bernardopg/full-upgrade"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/full-upgrade?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
+      <p>Modular <b>Arch Linux upgrade orchestrator</b>: pacman/AUR, Flatpak, Docker, toolchains, firmware and doctor audits in one command. Published on the AUR.</p>
+      <sub><code>Bash</code> · <code>Arch Linux</code> · <code>systemd</code> · <code>AUR</code></sub>
+    </td>
     <td width="50%" valign="top">
       <h3><a href="https://github.com/bernardopg/LASCMMG">LASCMMG</a></h3>
       <a href="https://github.com/bernardopg/LASCMMG"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/LASCMMG?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
-      <p>Full-stack <b>tournament management system</b> with automatic bracket generation, real-time updates, JWT/CSRF security, Redis caching, and PWA support.</p>
-      <sub><code>Node.js</code> · <code>Express</code> · <code>Socket.io</code> · <code>SQLite</code> · <code>React</code></sub>
-    </td>
-    <td width="50%" valign="top">
-      <h3><a href="https://github.com/bernardopg/mvp-estetoscopio">mvp-estetoscopio</a></h3>
-      <a href="https://github.com/bernardopg/mvp-estetoscopio"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/mvp-estetoscopio?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
-      <p><b>Flashcard study platform</b> built on the SM-2 spaced-repetition algorithm, designed for medical and law students.</p>
-      <sub><code>Next.js</code> · <code>TypeScript</code> · <code>MDX</code> · <code>SQL</code> · <code>Tailwind</code></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3><a href="https://github.com/bernardopg/cmmg-calendar">cmmg-calendar</a></h3>
-      <a href="https://github.com/bernardopg/cmmg-calendar"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/cmmg-calendar?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
-      <p>Scrapes a medical school's academic calendar and syncs it to <b>Google Calendar</b> or <b>Apple Calendar</b> via iCalendar, so no class or exam goes missing.</p>
-      <sub><code>TypeScript</code> · <code>Python</code> · <code>Scraping</code> · <code>ICS</code></sub>
-    </td>
-    <td width="50%" valign="top">
-      <h3><a href="https://github.com/bernardopg/dms-adguard-vpn-plugin">dms-adguard-vpn-plugin</a></h3>
-      <a href="https://github.com/bernardopg/dms-adguard-vpn-plugin"><img alt="Stars" src="https://img.shields.io/github/stars/bernardopg/dms-adguard-vpn-plugin?style=flat-square&labelColor=0a0a14&color=7c3aed" /></a>
-      <p>Shell plugin to <b>control, configure, and monitor AdGuard VPN</b> from the Linux desktop, without opening a terminal.</p>
-      <sub><code>QML</code> · <code>Quickshell</code> · <code>JavaScript</code> · <code>Linux</code></sub>
+      <p>Full-stack <b>tournament management system</b> with automatic brackets, live scoreboards, JWT/CSRF security, Redis caching and PWA support.</p>
+      <sub><code>Node.js</code> · <code>Express</code> · <code>Socket.IO</code> · <code>SQLite</code> · <code>React</code></sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  More: <a href="https://github.com/bernardopg/GiftPilot">GiftPilot</a> (Manifest V3 browser extension) ·
-  <a href="https://github.com/bernardopg/steam-idler-python">steam-idler-python</a> (Python automation) ·
+  More: <a href="https://github.com/bernardopg/dms-adguard-vpn-plugin">dms-adguard-vpn-plugin</a> (QML desktop plugin) ·
+  <a href="https://github.com/bernardopg/GiftPilot">GiftPilot</a> (Manifest V3 extension) ·
   <a href="https://bebitterbebetter.com.br/projects/"><b>full showcase →</b></a>
 </p>
 

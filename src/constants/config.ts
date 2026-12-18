@@ -49,14 +49,14 @@ export const CONFIG = {
 // Curadoria: ordenado por relevância (estrelas, completude, atratividade).
 // Os 4 primeiros aparecem na homepage.
 export const FEATURED_REPOSITORIES = [
-  "AiOverviewControl", // top stars (6★), plugin QML ativo — vitrine técnica
-  "LASCMMG", // produto full-stack completo (Node/React/Socket.io)
-  "ioruba", // hardware + Tauri/React/Rust — único e atrativo
-  "dms-adguard-vpn-plugin", // 4★, tooling Linux/QML
-  "cmmg-calendar", // produto de integração de calendário (TypeScript)
-  "mvp-estetoscopio", // educação/saúde com SM-2 — diferenciado
-  "GiftPilot", // extensão MV3 para SteamGifts (ex-AutoJoin-for-SteamGifts)
-  "steam-idler-python", // automação Python ativa
+  "wingdrive", // gerenciador de arquivos local-first: daemon Rust, Tauri, sync P2P — maior projeto
+  "bitter-browser", // navegador nativo em Rust (WebKitGTK) com servidor MCP para agentes de IA
+  "ioruba", // hardware + Tauri/React/Rust, distribuído para Linux, Windows e macOS
+  "AiOverviewControl", // mais estrelado: widget QML de consumo de IA para o DankMaterialShell
+  "streamworks", // IPTV local-first em desktop, PWA e Android/TV; OpenSSF Scorecard
+  "doctoralia-scrapper", // automação para saúde: FastAPI, RQ, Selenium, publicado no PyPI
+  "full-upgrade", // orquestrador de upgrade do Arch Linux, publicado no AUR
+  "LASCMMG", // produto full-stack em tempo real (Node/React/Socket.IO)
 ] as const;
 
 export const SKILL_CATEGORIES = {

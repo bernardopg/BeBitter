@@ -11,7 +11,7 @@ import { ProjectsSection } from "./sections/ProjectsSection";
 
 const SectionFallback = ({ name }: { name: string }) => (
   <section className="py-20">
-    <div className="container mx-auto px-4 text-center text-muted-foreground">
+    <div className="container mx-auto text-center text-muted-foreground">
       <p className="text-sm">
         {name} — something went wrong loading this section.
       </p>

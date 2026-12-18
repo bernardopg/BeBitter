@@ -41,7 +41,7 @@ const Services = () => {
       <div className="relative min-h-screen">
         <div className="absolute inset-x-0 top-0 h-[460px] grid-bg opacity-50 pointer-events-none" aria-hidden />
         <div className="absolute inset-x-0 top-0 h-[460px] gradient-hero pointer-events-none" aria-hidden />
-        <div className="container relative z-10 mx-auto px-4 pt-16 pb-28 max-w-7xl">
+        <div className="container relative z-10 mx-auto pt-16 pb-28 max-w-7xl">
           <ServicesHeader />
           <ServicesList />
           <ServicesProcess />

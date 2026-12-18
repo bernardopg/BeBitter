@@ -23,9 +23,12 @@ export const buildProjects = (repos: RepoSnapshot[]): Project[] => {
         ),
       stars: repo.stars,
       language: repo.language,
+      archived: repo.archived,
     }));
 
   return mapped.sort((a, b) => {
+    // Arquivados por último: continuam acessíveis, mas não competem com o que está ativo.
+    if (a.archived !== b.archived) return a.archived ? 1 : -1;
     if (a.featured && !b.featured) return -1;
     if (!a.featured && b.featured) return 1;
 

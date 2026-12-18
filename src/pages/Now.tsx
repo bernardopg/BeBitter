@@ -34,7 +34,7 @@ const Now = () => {
           {t("hero.skipToContent")}
         </a>
 
-        <div className="container relative z-10 mx-auto px-4 pt-16 pb-28 max-w-4xl">
+        <div className="container relative z-10 mx-auto pt-16 pb-28 max-w-4xl">
           <NowHeader />
           <NowCurrentFocus />
           <NowAchievements />

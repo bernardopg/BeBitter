@@ -57,7 +57,7 @@ const getServerClockSnapshot = (): number | null => null;
  * data de hoje do visitante, o que dizia "atualizada hoje" para sempre.
  * Atualize ao editar os textos de now.* em translations.ts.
  */
-const NOW_UPDATED_AT = "2026-08-11";
+const NOW_UPDATED_AT = "2026-12-18";
 
 export function NowHeader() {
   const { t, language } = useLanguage();

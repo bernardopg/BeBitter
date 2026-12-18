@@ -13,7 +13,9 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      // Padding responsivo fica em globals.css (@utility container): o
+      // Tailwind 4 só lê o valor DEFAULT daqui.
+      padding: "1rem",
       screens: {
         "2xl": "1400px",
       },

@@ -61,10 +61,13 @@ const ProjectsPage = () => {
       );
     }
 
+    // Em qualquer ordenação, arquivados vão para o fim da lista.
+    const byArchived = (a: { archived: boolean }, b: { archived: boolean }) =>
+      Number(a.archived) - Number(b.archived);
     if (sortBy === "stars") {
-      list.sort((a, b) => b.stars - a.stars);
+      list.sort((a, b) => byArchived(a, b) || b.stars - a.stars);
     } else {
-      list.sort((a, b) => a.title.localeCompare(b.title));
+      list.sort((a, b) => byArchived(a, b) || a.title.localeCompare(b.title));
     }
 
     return list;
@@ -100,7 +103,7 @@ const ProjectsPage = () => {
       <div className="relative min-h-screen">
         <div className="absolute inset-x-0 top-0 h-[420px] grid-bg opacity-50 pointer-events-none" aria-hidden />
         <div className="absolute inset-x-0 top-0 h-[420px] gradient-hero pointer-events-none" aria-hidden />
-        <div className="container relative z-10 mx-auto px-4 pt-16 pb-28 max-w-7xl">
+        <div className="container relative z-10 mx-auto pt-16 pb-28 max-w-7xl">
           {/* Header */}
           <motion.div
             ref={headerRef}
@@ -181,6 +184,8 @@ const ProjectsPage = () => {
 
             <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center sm:overflow-x-visible sm:pb-0 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
               <button
+                type="button"
+                aria-pressed={activeFilter === "all"}
                 onClick={() => setActiveFilter("all")}
                 className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
                   activeFilter === "all"
@@ -191,6 +196,8 @@ const ProjectsPage = () => {
                 {t("projects.page.filter.all")}
               </button>
               <button
+                type="button"
+                aria-pressed={activeFilter === "featured"}
                 onClick={() => setActiveFilter("featured")}
                 className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
                   activeFilter === "featured"
@@ -198,11 +205,13 @@ const ProjectsPage = () => {
                     : "bg-muted hover:bg-muted/80 text-muted-foreground"
                 }`}
               >
-                ⭐ {t("projects.page.filter.featured")}
+                {t("projects.page.filter.featured")}
               </button>
               {allTechs.map((tech) => (
                 <button
                   key={tech}
+                  type="button"
+                  aria-pressed={activeFilter === tech}
                   onClick={() => setActiveFilter(tech)}
                   className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
                     activeFilter === tech
@@ -215,7 +224,7 @@ const ProjectsPage = () => {
               ))}
             </div>
 
-            <div className="flex items-center justify-between max-w-sm mx-auto">
+            <div className="flex items-center justify-between border-t pt-4">
               <span className="text-sm text-muted-foreground">
                 {filtered.length}{" "}
                 {language === "en"

@@ -63,7 +63,7 @@ export const HeroSection = () => {
       <div className="absolute top-10 -left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl float" aria-hidden />
       <div className="absolute bottom-10 -right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl float" style={{ animationDelay: '2s' }} aria-hidden />
       
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="container mx-auto relative z-10">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
           {/* Left Column - Text Content
               Entrada em CSS (.animate-enter), não em framer-motion: este bloco
