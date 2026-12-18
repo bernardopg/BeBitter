@@ -37,7 +37,7 @@ export const ProjectsSection = () => {
   if (projectsError) {
     return (
       <section ref={projectsRef} className="py-20" id="projects">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <div className="text-center">
             <h2 className="text-3xl font-bold mb-4">{t("projects.title")}</h2>
             <p className="text-muted-foreground">
@@ -54,7 +54,7 @@ export const ProjectsSection = () => {
       {/* Background gradient */}
       <div className="absolute inset-0 gradient-secondary opacity-30" />
       
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="container mx-auto relative z-10">
         <div className="max-w-6xl mx-auto">
           {/* Section Header */}
           <motion.div
@@ -89,7 +89,7 @@ export const ProjectsSection = () => {
 
           {/* Loading State */}
           {projectsLoading && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12 max-w-5xl mx-auto">
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={index}
@@ -113,7 +113,7 @@ export const ProjectsSection = () => {
           {/* Projects Grid */}
           {!projectsLoading && displayProjects.length > 0 && (
             <motion.div
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12 items-stretch"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12 max-w-5xl mx-auto items-stretch"
               initial={{ opacity: 0 }}
               animate={projectsInView ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}

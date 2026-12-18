@@ -101,7 +101,7 @@ export const AboutSection = () => {
 
   return (
     <section ref={aboutRef} className="py-12 md:py-20" id="about">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <div className="max-w-6xl mx-auto">
           {/* Section Header */}
           <motion.div

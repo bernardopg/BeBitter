@@ -43,19 +43,14 @@
 
   <!-- Critical CSS - Inlined for immediate rendering -->
   <style>
-    /* Critical CSS for above-the-fold content */
+    /* Critical CSS for above-the-fold content.
+       Sem reset de bordas aqui: CSS fora de @layer vence as utilities do
+       Tailwind 4, e um "border-width: 0" copiado do preflight do v3 zerava
+       toda classe border do site. O preflight do v4 já faz o reset. */
     *,
     ::before,
     ::after {
-      box-sizing: border-box;
-      border-width: 0;
-      border-style: solid;
-      border-color: #e5e7eb
-    }
-
-    ::before,
-    ::after {
-      --tw-content: ''
+      box-sizing: border-box
     }
 
     html {

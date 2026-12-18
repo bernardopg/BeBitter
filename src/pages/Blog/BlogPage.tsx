@@ -86,7 +86,7 @@ export default function BlogPage() {
       <div className="relative min-h-screen">
         <div className="absolute inset-x-0 top-0 h-[420px] grid-bg opacity-50 pointer-events-none" aria-hidden />
         <div className="absolute inset-x-0 top-0 h-[420px] gradient-hero pointer-events-none" aria-hidden />
-        <div className="container relative z-10 mx-auto px-4 pt-16 pb-28 max-w-7xl">
+        <div className="container relative z-10 mx-auto pt-16 pb-28 max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

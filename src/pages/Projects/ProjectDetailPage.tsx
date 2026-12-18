@@ -134,7 +134,7 @@ const ProjectDetailPage = () => {
         />
 
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
-        <div className="container mx-auto px-4 py-8 md:py-12 max-w-4xl">
+        <div className="container mx-auto py-8 md:py-12 max-w-4xl">
           <Link
             to="/projects"
             className="-ml-2 mb-6 inline-flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-foreground md:mb-8"

@@ -8,6 +8,7 @@ export interface Project {
   featured: boolean;
   stars: number;
   language: string | null;
+  archived: boolean;
 }
 
 export interface ProjectsContextType {

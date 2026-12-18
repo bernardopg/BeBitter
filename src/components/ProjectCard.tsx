@@ -24,6 +24,8 @@ const ProjectCard = ({ project, showFeaturedBadge = false }: ProjectCardProps) =
   return (
     <article
       className={`card-enhanced card-glow group relative flex h-full flex-col gap-3 rounded-xl border bg-card p-4 md:p-5 transition-colors hover:border-primary/40 focus-within:border-primary/60 ${
+        project.archived ? "opacity-75" : ""
+      } ${
         project.featured && showFeaturedBadge ? "border-primary/30" : ""
       }`}
     >
@@ -63,6 +65,11 @@ const ProjectCard = ({ project, showFeaturedBadge = false }: ProjectCardProps) =
         {showFeaturedBadge && project.featured && (
           <Badge className="gradient-primary border-0 text-[10px] uppercase tracking-wide text-white">
             {t("projects.featured")}
+          </Badge>
+        )}
+        {project.archived && (
+          <Badge variant="outline" className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            {t("projects.detail.archived")}
           </Badge>
         )}
         {project.language && (
