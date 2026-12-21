@@ -17,6 +17,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  quality:
+    if: github.repository == 'bernardopg/BeBitter' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      production: true
+  security:
+    if: github.repository == 'bernardopg/BeBitter' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/codeql-eslint-nodejs.yml
   build:
     if: github.repository == 'bernardopg/BeBitter' && github.ref == 'refs/heads/main'
     name: Validate production build
@@ -44,14 +58,17 @@ jobs:
             asset="bebitter-dist-$tag.tar.gz"
             if jq -e --arg asset "$asset" 'any(.assets[]; .name == $asset and .size > 0)' <<< "$release" >/dev/null; then
               gh release download "$tag" --pattern "$asset" --output bebitter-dist.tar.gz
+              digest=$(jq -er --arg name "$asset" '.assets[] | select(.name == $name) | .digest' <<< "$release")
+              [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
+              printf '%s  bebitter-dist.tar.gz\n' "${digest#sha256:}" | sha256sum --check
               revision=$(tar -xOf bebitter-dist.tar.gz ./deploy-revision.txt)
               [[ "$revision" == "$GITHUB_SHA" ]]
               echo "reused=true" >> "$GITHUB_OUTPUT"
             fi
           fi
-      - uses: pnpm/action-setup@v6.1.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: steps.archive.outputs.reused != 'true'
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.archive.outputs.reused != 'true'
         with:
           node-version-file: .node-version
@@ -61,11 +78,11 @@ jobs:
       - name: Build with production settings
         if: steps.archive.outputs.reused != 'true'
         env:
-          VITE_SITE_URL: https://bebitterbebetter.com.br
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://bebitterbebetter.com.br' }}
           VITE_GA_TRACKING_ID: ${{ secrets.VITE_GA_TRACKING_ID }}
           VITE_CAL_URL: ${{ vars.VITE_CAL_URL }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: pnpm ci:check
+        run: pnpm build
       - if: steps.archive.outputs.reused != 'true'
         run: pnpm exec playwright install --with-deps chromium
       - if: steps.archive.outputs.reused != 'true'
@@ -84,7 +101,7 @@ jobs:
           retention-days: 14
 
   deploy:
-    needs: build
+    needs: [quality, security, build]
     name: Publish tested files to Hostinger
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -98,7 +115,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - name: Download and verify the tested artifact
@@ -142,7 +159,7 @@ jobs:
         if: inputs.dry_run != true
         continue-on-error: true
         env:
-          VITE_SITE_URL: https://bebitterbebetter.com.br
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://bebitterbebetter.com.br' }}
         run: node scripts/indexnow-ping.ts
 
   release:
@@ -173,7 +190,7 @@ jobs:
         run: bash scripts/publish-release.sh
 
   notify:
-    needs: [build, deploy, release]
+    needs: [quality, security, build, deploy, release]
     if: always() && github.repository == 'bernardopg/BeBitter' && github.ref == 'refs/heads/main' && inputs.dry_run != true
     runs-on: ubuntu-latest
     timeout-minutes: 5

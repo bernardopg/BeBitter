@@ -4,8 +4,9 @@ on:
   workflow_run:
     workflows: [CI, CodeQL, Dependency Review, Production delivery]
     types: [completed]
+    branches: [main, 'dependabot/**']
   schedule:
-    - cron: '41 */2 * * *'
+    - cron: '41 */12 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -21,7 +22,9 @@ jobs:
       github.repository == 'bernardopg/BeBitter' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
-       github.event.workflow_run.head_repository.full_name == github.repository)
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+          (github.event.workflow_run.name == 'Production delivery' ||
+           startsWith(github.event.workflow_run.head_branch, 'dependabot/'))))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:

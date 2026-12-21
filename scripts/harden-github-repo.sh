@@ -73,11 +73,7 @@ cat >"${tmp_payload}" <<EOF
     "strict": true,
     "checks": [
       {
-        "context": "Lint, Test and Build (Node 20.x)",
-        "app_id": 15368
-      },
-      {
-        "context": "Lint, Test and Build (Node 22.x)",
+        "context": "Lint, Test and Build",
         "app_id": 15368
       },
       {
@@ -90,7 +86,7 @@ cat >"${tmp_payload}" <<EOF
       }
     ]
   },
-  "enforce_admins": false,
+  "enforce_admins": true,
   "required_pull_request_reviews": {
     "dismiss_stale_reviews": true,
     "require_code_owner_reviews": false,

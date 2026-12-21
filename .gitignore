@@ -71,3 +71,4 @@ AGENTS.md
 # Snapshot do GitHub gerado no build (scripts/fetch-github-data.ts)
 src/generated/
 public/data/readme/
+/coverage/

@@ -9,16 +9,17 @@ query="?site-check=$(date +%s%N)"
 fetch() {
   local route=$1 output=$2 type=$3
   local actual
+  echo "GET $route"
   actual=$(curl --fail --silent --show-error --connect-timeout 8 --max-time 20 \
     --retry 2 --retry-all-errors --retry-max-time 45 -H 'Cache-Control: no-cache' \
-    --output "$output" --write-out '%{content_type}' "$site$route$query")
+    --output "$output" --write-out '%{content_type}%{stderr}ip=%{remote_ip} status=%{http_code} dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total}\n' "$site$route$query")
   if [[ $type == text/javascript && $actual == application/javascript* ]]; then return 0; fi
   [[ $actual == "$type"* ]] || { echo "$route: Content-Type inesperado ($actual)" >&2; return 1; }
 }
 
 for route in / /blog/ /services/ /now/; do
   fetch "$route" "$scratch/page" text/html
-  grep -Fq '<h1' "$scratch/page"
+  grep -Fq '<h1' "$scratch/page" || { echo "$route: h1 ausente" >&2; exit 1; }
   if grep -Fq '<div id="root"></div>' "$scratch/page"; then
     echo "$route: conteúdo pré-renderizado ausente" >&2
     exit 1
@@ -28,7 +29,8 @@ for route in / /blog/ /services/ /now/; do
 done
 
 missing="/pagina-que-nao-existe-$(date +%s)/"
-status=$(curl --silent --output /dev/null --write-out '%{http_code}' --connect-timeout 8 --max-time 20 \
+echo "GET $missing"
+status=$(curl --show-error --silent --output /dev/null --write-out '%{http_code}' --connect-timeout 8 --max-time 20 \
   --retry 2 --retry-all-errors "$site$missing")
 if [[ $status != 404 ]]; then echo "$missing: esperado 404, recebido $status" >&2; exit 1; fi
 echo '404 OK'

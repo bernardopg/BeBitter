@@ -187,7 +187,7 @@ async function upload() {
       ]);
       return;
     } catch (error) {
-      if (attempt === 3) throw error;
+      if (!transient(error) || attempt === 3) throw error;
       await delay(attempt * 5_000);
     }
   }
@@ -200,7 +200,7 @@ async function waitForServer() {
       remote();
       return;
     } catch (error) {
-      if (attempt === waits.length) throw error;
+      if (!transient(error) || attempt === waits.length) throw error;
       console.warn(`SSH preflight failed; retrying in ${waits[attempt] / 1000}s`);
       await delay(waits[attempt]);
     }
@@ -262,11 +262,25 @@ function parsePositiveInt(value: string | undefined, fallback: number) {
   return Number.isNaN(parsed) ? fallback : parsed;
 }
 
+function transient(error: unknown) {
+  return error instanceof Error && error.cause === "network";
+}
+
 function run(command: string, commandArgs: string[]) {
-  const result = spawnSync(command, commandArgs, { cwd: rootDir, stdio: "inherit" });
+  const capture = command === "ssh" || command === "rsync";
+  const result = spawnSync(command, commandArgs, {
+    cwd: rootDir,
+    stdio: capture ? ["inherit", "inherit", "pipe"] : "inherit",
+    encoding: "utf8",
+    env: { ...process.env, LC_ALL: "C" },
+  });
+  if (result.stderr) process.stderr.write(result.stderr);
   if (result.error) throw result.error;
   if (result.status !== 0) {
-    throw new Error(`${command} failed (${result.signal ?? result.status})`);
+    const network = capture && /timed out|timeout in data|connection (refused|reset|closed)|no route to host|network is unreachable|temporary failure in name resolution/i.test(result.stderr ?? "");
+    throw new Error(`${command} failed (${result.signal ?? result.status})`, {
+      cause: network ? "network" : "permanent",
+    });
   }
 }
 
