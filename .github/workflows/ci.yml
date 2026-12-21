@@ -1,8 +1,13 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
+    inputs:
+      production:
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 5 * * 2'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,15 +27,17 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".node-version"
           cache: "pnpm"
@@ -38,6 +45,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Audit locked dependencies
+        run: pnpm audit --audit-level=low
+      - name: Test delivery automation
+        run: bash scripts/test-automation.sh
       - name: Run linter
         run: pnpm lint
 
@@ -45,16 +56,29 @@ jobs:
         run: pnpm typecheck
 
       - name: Run unit tests
-        run: pnpm test:run
+        run: pnpm test:coverage
+      - name: Summarize coverage
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          jq -r '.total | to_entries[] | select(.key != "branchesTrue") | "- \(.key): \(.value.pct)% (\(.value.covered)/\(.value.total))"' coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
 
       - name: Build project
+        if: inputs.production != true && github.event_name != 'schedule'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm build
       - name: Install Chromium
+        if: inputs.production != true && github.event_name != 'schedule'
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Browser smoke tests and bundle budget
+        if: inputs.production != true && github.event_name != 'schedule'
         run: pnpm test:site
 
       - name: Validate GitHub Actions workflows

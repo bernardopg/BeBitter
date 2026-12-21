@@ -93,6 +93,30 @@ anexar o mesmo artefato à release do GitHub.
 - HTML de README vindo do GitHub é sanitizado com DOMPurify em [src/utils/security.ts](../src/utils/security.ts)
 - HSTS com preload e headers de segurança em [public/.htaccess](../public/.htaccess)
 
+### Entrega e diagnóstico
+
+Os PRs precisam dos checks de CI, CodeQL e Dependency Review. A regra também vale para administradores.
+O CI publica HTML, JSON e LCOV por 14 dias e registra o resumo no GitHub Actions.
+Para reproduzir, rode `pnpm install --frozen-lockfile`, `pnpm audit`, `pnpm test:coverage`,
+`bash scripts/test-automation.sh`, `pnpm build` e `pnpm test:site` com Chromium instalado.
+A suíte de automação usa Bash, Git, rsync, jq, zip e unzip em um diretório temporário.
+A cobertura inclui os arquivos TypeScript de `src` mesmo quando nenhum teste os importa.
+Em 20/12/2026 medimos 10,48% de linhas, 10,59% de instruções, 9,07% de funções e 9,25% de ramos.
+Eleve os pisos de `vitest.config.ts` quando a cobertura aumentar. A auditoria também roda às terças, 05:17 UTC.
+
+Na `main`, Production delivery chama CI e CodeQL em paralelo com o build de produção.
+O CI reutilizado pula o build de prévia. O upload para a Hostinger depende dos três resultados.
+Em uma reentrega, o workflow verifica o SHA-256 e a revisão do pacote já publicado.
+O ambiente `production` aceita somente a branch `main` e contém os seis secrets `DEPLOY_*`.
+Use `dry_run=true` para validar o acesso sem escrever no site. Falhas transitórias de rede
+admitem novas tentativas. Uma falha após o upload aciona a restauração e impede a release.
+A fila do Dependabot reage às verificações dos seus PRs e às entregas, com reconciliação a cada 12 horas.
+
+Production health roda a cada seis horas. Após falha, outro runner repete a sondagem.
+Consulte os tempos de DNS, TCP, TLS e primeiro byte, o IP e os testes IPv4/IPv6 no log.
+Uma segunda falha abre ou atualiza o incidente. Falhas de rede por si só não comprovam
+uma queda global. Uma sondagem saudável encerra o incidente. O certificado precisa de 14 dias de validade.
+
 ## Variáveis de ambiente
 
 Aplicação local:

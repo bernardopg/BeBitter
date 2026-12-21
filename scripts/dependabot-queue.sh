@@ -48,7 +48,7 @@ while IFS= read -r pr; do
     def changed($prefix):
       split("\n") | map(select(startswith($prefix)) | .[1:]);
     def uses_only:
-      length > 0 and all(test("^[[:space:]]*(-[[:space:]]+)?uses: [^[:space:]@]+@[^[:space:]]+"));
+      length > 0 and all(test("^[[:space:]]*(-[[:space:]]+)?uses: [^[:space:]@]+@[a-f0-9]{40}([[:space:]]+#.*)?$"));
     all(.[]; .status == "modified" and (.patch | type) == "string" and (
       (.patch | changed("-")) as $before |
       (.patch | changed("+")) as $after |

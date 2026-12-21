@@ -193,16 +193,16 @@ flowchart LR
         C --> D["postbuild<br/>route HTML · SSR · pre-render"]
     end
     subgraph Gates["Pull request"]
-        E["lint · typecheck · tests"]
+        E["lint · typecheck · coverage · audit"]
         F["CodeQL · dependency review"]
         G["Chromium • gzip budget"]
     end
     subgraph Ship["main"]
-        I["Hostinger<br/>backup · upload · smoke check"] --> H["GitHub Release<br/>+ deployed tarball"]
+        K["CI + CodeQL + tested production build"] --> I["Hostinger<br/>backup · upload · smoke check"] --> H["GitHub Release<br/>+ deployed tarball"]
     end
     A --> B
     D --> E & F & G
-    E & F & G --> I
+    E & F & G --> K
     I --> J(("bebitterbebetter<br/>.com.br"))
 ```
 
