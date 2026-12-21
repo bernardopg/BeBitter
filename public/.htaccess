@@ -1,5 +1,21 @@
 # Configuração para Hostinger - Apache
 RewriteEngine On
+# Preserva o caminho codificado e a consulta ao acessar pelo domínio principal.
+RewriteCond %{HTTP_HOST} ^(www\.)?bebitterbebetter\.com\.br(:[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+browser(?:/([^?\s]*))?(?:\?|\s)
+RewriteRule ^ https://browser.bebitterbebetter.com.br/%1 [R=301,L,NE]
+
+RewriteCond %{HTTP_HOST} ^(www\.)?bebitterbebetter\.com\.br(:[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+streamworks(?:/([^?\s]*))?(?:\?|\s)
+RewriteRule ^ https://streamworks.bebitterbebetter.com.br/%1 [R=301,L,NE]
+
+RewriteCond %{HTTP_HOST} ^(www\.)?bebitterbebetter\.com\.br(:[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+brinco(?:/([^?\s]*))?(?:\?|\s)
+RewriteRule ^ https://brinco.bebitterbebetter.com.br/%1 [R=301,L,NE]
+
 
 # Google Search Console verification - serve directly
 <Files "google23da7822c721aea1.html">

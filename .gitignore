@@ -63,6 +63,7 @@ public/images/og/
 .headroom/
 
 AGENTS.md
+!/AGENTS.md
 
 # Playwright reports
 /test-results/
